@@ -3,11 +3,21 @@ package lk.singlish.keyboard
 import android.content.Context
 import android.content.res.Configuration
 import android.graphics.Typeface
-import org.json.JSONArray
+import android.provider.Settings
 import java.io.File
 import java.util.Locale
+import org.json.JSONArray
 
 enum class ExtraRow(val rows: Int) { NONE(0), NUMBERS(1), EMOJI(1), BOTH(2) }
+
+/** Where the keys sit: across the whole width, gathered in one place, or in two halves. */
+enum class Arrange(val title: Int) {
+    FULL(R.string.arrange_full),
+    LEFT(R.string.arrange_left),
+    MIDDLE(R.string.arrange_middle),
+    RIGHT(R.string.arrange_right),
+    SPLIT(R.string.arrange_split),
+}
 
 enum class SinhalaFont(val file: String?) { PHONE(null), YALDEVI("yaldevi"), ABHAYA("abhaya"), GEMUNU("gemunu") }
 
@@ -40,12 +50,20 @@ class Prefs(private val context: Context) {
             ?: if (flag("number_row", false)) ExtraRow.NUMBERS else ExtraRow.NONE // the setting of version 0.2
         set(value) = put("extra_row", value.name)
 
+    val lying get() = context.resources.configuration.orientation == Configuration.ORIENTATION_LANDSCAPE
+
+    /** Kept apart for the phone held upright and lying on its side, because they suit different places. */
+    fun arrange(lying: Boolean = this.lying) = Arrange.values().firstOrNull { it.name == name(arrangeKey(lying)) } ?: Arrange.FULL
+    fun setArrange(value: Arrange, lying: Boolean = this.lying) = put(arrangeKey(lying), value.name)
+    private fun arrangeKey(lying: Boolean) = if (lying) "arrange_lying" else "arrange"
+
     var font: SinhalaFont
         get() = SinhalaFont.values().firstOrNull { it.name == name("font") } ?: SinhalaFont.PHONE
         set(value) = put("font", value.name)
 
+    /** Until it is chosen here, it is what the phone does everywhere else. */
     var vibrate: Boolean
-        get() = flag("vibrate", true)
+        get() = flag("vibrate", Settings.System.getInt(context.contentResolver, Settings.System.HAPTIC_FEEDBACK_ENABLED, 1) != 0)
         set(value) = put("vibrate", value)
 
     var doubleSpace: Boolean
@@ -119,7 +137,7 @@ class Prefs(private val context: Context) {
         get() = theme.palette ?: if (context.resources.configuration.uiMode and Configuration.UI_MODE_NIGHT_MASK == Configuration.UI_MODE_NIGHT_YES) Palette.DARK else Palette.LIGHT
 
     /** Changes whenever the keyboard has to be drawn again from the start. */
-    fun look() = listOf(palette, extraRow, font, language, clipboard, pictureOpacity, keyOpacity, picture.lastModified())
+    fun look() = listOf(palette, extraRow, arrange(), font, language, clipboard, pictureOpacity, keyOpacity, picture.lastModified())
 
     /** The context to take texts from, in the language chosen in the app and not the phone's. */
     fun localized(language: String = this.language ?: "en"): Context {

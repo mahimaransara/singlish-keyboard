@@ -135,4 +135,18 @@
     <string name="microphone_ready">Ready. Now press the mic button and speak.</string>
     <string name="microphone_refused">Voice typing needs the microphone.</string>
     <string name="examples" translatable="false">mama → මම\nammaa → අම්මා\ngedhara → ගෙදර\nsixhala → සිංහල\nshrii laxkaava → ශ්‍රී ලංකාව</string>
+    <string name="tools">Tools</string>
+    <string name="arrange">Keyboard position</string>
+    <string name="arrange_upright">Position, phone upright</string>
+    <string name="arrange_lying">Position, phone sideways</string>
+    <string name="arrange_full">Full width</string>
+    <string name="arrange_left">Left</string>
+    <string name="arrange_middle">Middle</string>
+    <string name="arrange_right">Right</string>
+    <string name="arrange_split">Split</string>
+    <string name="gestures_short">Gestures</string>
+    <string name="change">Change shortcuts</string>
+    <string name="words_manage">Delete, back up and restore</string>
+    <string name="words_short">My words</string>
+    <string name="no_motor">This phone says it has no vibration motor</string>
 </resources>

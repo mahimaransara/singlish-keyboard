@@ -131,4 +131,18 @@
     <string name="voice_failed">Voice එක වැඩ කළේ නැහැ. ආයෙත් බලන්න.</string>
     <string name="microphone_ready">හරි. දැන් mic button එක ඔබලා කතා කරන්න.</string>
     <string name="microphone_refused">Mic එකට ඉඩ නැතුව voice typing කරන්න බැහැ.</string>
+    <string name="tools">Tools</string>
+    <string name="arrange">Keyboard එක තියෙන විදිය</string>
+    <string name="arrange_upright">Keyboard එක තියෙන විදිය: ෆෝන් එක කෙළින්</string>
+    <string name="arrange_lying">Keyboard එක තියෙන විදිය: ෆෝන් එක හරහට</string>
+    <string name="arrange_full">සම්පූර්ණ</string>
+    <string name="arrange_left">වම</string>
+    <string name="arrange_middle">මැද</string>
+    <string name="arrange_right">දකුණ</string>
+    <string name="arrange_split">දෙකට</string>
+    <string name="gestures_short">Gestures</string>
+    <string name="change">Shortcuts වෙනස් කරන්න</string>
+    <string name="words_manage">මකන්න, backup කරන්න</string>
+    <string name="words_short">වචන</string>
+    <string name="no_motor">මේ ෆෝන් එකේ vibration motor එකක් නැහැ</string>
 </resources>

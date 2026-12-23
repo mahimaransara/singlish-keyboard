@@ -24,6 +24,11 @@ class SettingsActivity : Screen() {
             card {
                 choice(listOf(R.string.row_none, R.string.row_numbers, R.string.row_emoji, R.string.row_both).map { getString(it) }, prefs.extraRow.ordinal) { prefs.extraRow = ExtraRow.values()[it] }
             }
+            val arrangements = Arrange.values().map { getString(it.title) }
+            for ((title, lying) in listOf(R.string.arrange_lying to true, R.string.arrange_upright to false)) {
+                heading(title)
+                card { choice(arrangements, prefs.arrange(lying).ordinal, perRow = 3) { prefs.setArrange(Arrange.values()[it], lying) } }
+            }
             heading(R.string.sinhala_font)
             card {
                 val fonts = SinhalaFont.values().toList()
@@ -45,7 +50,8 @@ class SettingsActivity : Screen() {
             }
             heading(R.string.key_press)
             card {
-                toggle(R.string.vibrate, null, prefs.vibrate) { prefs.vibrate = it }
+                val buzz = Buzz(this@SettingsActivity)
+                toggle(R.string.vibrate, if (buzz.works) null else R.string.no_motor, prefs.vibrate) { prefs.vibrate = it; if (it) buzz.play() }
                 toggle(R.string.sound, null, prefs.sound) { prefs.sound = it }
                 toggle(R.string.popup, R.string.popup_note, prefs.popup) { prefs.popup = it }
                 toggle(R.string.seasonal, R.string.seasonal_note, prefs.seasonal) { prefs.seasonal = it }
@@ -90,6 +96,7 @@ class ShortcutsActivity : ListScreen() {
             list = card {}
         }
         fill()
+        if (state == null && intent.action == ADD) edit(null)
     }
 
     private fun fill(): Unit = list.run {
@@ -115,6 +122,11 @@ class ShortcutsActivity : ListScreen() {
                     fill()
                 }
             }.show()
+    }
+
+    companion object {
+        /** Opens the box for a new shortcut at once. */
+        const val ADD = "lk.singlish.keyboard.ADD_SHORTCUT"
     }
 }
 

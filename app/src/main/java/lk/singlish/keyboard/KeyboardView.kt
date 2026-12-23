@@ -10,7 +10,6 @@ import android.graphics.RectF
 import android.graphics.Typeface
 import android.media.AudioManager
 import android.os.SystemClock
-import android.view.HapticFeedbackConstants
 import android.view.MotionEvent
 import android.view.View
 import kotlin.math.abs
@@ -34,7 +33,8 @@ class KeyboardView(
     context: Context,
     private val palette: Palette,
     private val seeThrough: Boolean,
-    private val extraRow: ExtraRow,
+    extraRow: ExtraRow,
+    private val arrange: Arrange,
     private val sinhalaFont: Typeface?,
     keyOpacity: Int,
     private val hint: (String) -> String?,
@@ -89,13 +89,22 @@ class KeyboardView(
         strokeCap = Paint.Cap.ROUND
     }
     private val path = Path()
+    private val buzz = Buzz(context)
+    private var textScale = 1f // smaller letters on narrow keys
     private val popup = RectF()
     private val audio by lazy { context.getSystemService(Context.AUDIO_SERVICE) as AudioManager }
 
     private val landscape = resources.configuration.orientation == Configuration.ORIENTATION_LANDSCAPE
 
-    /** The same on every page, so the keyboard does not jump. */
-    val bodyHeight = ((if (landscape) 42 else 54) * (4f + 0.8f * extraRow.rows) * dp + 2 * PADDING * dp).toInt()
+    /** A phone on its side has room for one extra row only. */
+    private val extraRow = if (landscape && extraRow == ExtraRow.BOTH) ExtraRow.NUMBERS else extraRow
+
+    /** The same on every page, so the keyboard does not jump. On its side a phone keeps half of the screen free, for a video or a chat. */
+    val bodyHeight: Int = run {
+        val rows = 4f + 0.8f * this.extraRow.rows
+        val room = (resources.configuration.screenHeightDp * (if (landscape) 0.52f else 0.56f) - 44) / rows
+        (minOf(if (landscape) 42f else 54f, maxOf(room, 30f)) * rows * dp + 2 * PADDING * dp).toInt()
+    }
 
     override fun onMeasure(widthSpec: Int, heightSpec: Int) =
         setMeasuredDimension(MeasureSpec.getSize(widthSpec), bodyHeight)
@@ -107,19 +116,60 @@ class KeyboardView(
         if (width == 0) return
         val rows = Layouts.rows(page, extraRow)
         val rowHeight = (bodyHeight - 2 * PADDING * dp) / rows.size
-        val unit = width / 10f
-        val gapX = 2.5f * dp
+        val gap = if (arrange == Arrange.SPLIT) width * (if (landscape) 0.3f else 0.14f) else 0f
+        // Gathered keys are as wide as on a phone held upright, or a bit narrower than the screen.
+        val span = if (arrange == Arrange.FULL || arrange == Arrange.SPLIT) width.toFloat() else minOf(width * 0.82f, 400 * dp)
+        val start = when (arrange) { Arrange.RIGHT -> width - span; Arrange.MIDDLE -> (width - span) / 2; else -> 0f }
+        val unit = (span - gap) / 10
+        val gapX = minOf(2.5f * dp, unit * 0.08f)
         val gapY = 4f * dp
-        rows.forEachIndexed { r, keys ->
+        textScale = (unit / (31 * dp)).coerceIn(0.75f, 1f)
+
+        fun add(key: Key, r: Int, from: Float, to: Float, first: Boolean, last: Boolean) {
             val top = PADDING * dp + r * rowHeight
-            var x = (width - keys.sumOf { it.weight.toDouble() }.toFloat() * unit) / 2
+            // Edge keys also take the empty space beside them.
+            val touch = RectF(if (first) start else from, top, if (last) start + span else to, top + rowHeight)
+            boxes.add(Box(key, touch, RectF(from + gapX, top + gapY, to - gapX, top + rowHeight - gapY)))
+        }
+        rows.forEachIndexed { r, keys ->
+            var x = start + (span - gap - keys.sumOf { it.weight.toDouble() }.toFloat() * unit) / 2
+            val middle = start + 5 * unit
             keys.forEachIndexed { i, key ->
                 val right = x + key.weight * unit
-                // Edge keys also take the empty space beside them.
-                val touch = RectF(if (i == 0) 0f else x, top, if (i == keys.lastIndex) width.toFloat() else right, top + rowHeight)
-                boxes.add(Box(key, touch, RectF(x + gapX, top + gapY, right - gapX, top + rowHeight - gapY)))
+                val first = i == 0
+                val last = i == keys.lastIndex
+                if (gap == 0f) {
+                    add(key, r, x, right, first, last)
+                } else if (key.code == Code.SPACE) { // one for each thumb
+                    add(key, r, x, middle, first, false)
+                    add(key, r, middle + gap, right + gap, false, last)
+                } else {
+                    val shift = if ((x + right) / 2 > middle + 1) gap else 0f
+                    add(key, r, x + shift, right + shift, first, last)
+                }
                 x = right
             }
+        }
+        when (arrange) {
+            Arrange.LEFT -> addSide(span, width.toFloat(), Code.FULL, Code.TO_RIGHT)
+            Arrange.RIGHT -> addSide(0f, start, Code.FULL, Code.TO_LEFT)
+            Arrange.MIDDLE -> {
+                addSide(0f, start, Code.TO_LEFT)
+                addSide(start + span, width.toFloat(), Code.TO_RIGHT)
+            }
+            else -> Unit
+        }
+    }
+
+    /** Buttons in the empty space beside gathered keys, one above the other. */
+    private fun addSide(left: Float, right: Float, vararg codes: Int) {
+        if (right - left < 44 * dp) return
+        val x = (left + right) / 2
+        val half = minOf((right - left) / 2, 28 * dp) - 4 * dp
+        val part = bodyHeight / codes.size.toFloat()
+        codes.forEachIndexed { i, code ->
+            val y = part * (i + 0.5f)
+            boxes.add(Box(Key(code), RectF(left, part * i, right, part * (i + 1)), RectF(x - half, y - 22 * dp, x + half, y + 22 * dp)))
         }
     }
 
@@ -186,11 +236,20 @@ class KeyboardView(
             Code.DELETE -> drawDelete(canvas, cx, cy)
             Code.ENTER -> drawEnter(canvas, cx, cy)
             Code.LANGUAGE -> label(canvas, if (singlish) "සිං" else "EN", cx, cy, 16f, palette.ink, true)
-            Code.SPACE -> label(canvas, if (sliding) "◀    ▶" else if (singlish) "සිංහල" else "English", cx, cy, 14f, palette.faint)
+            Code.SPACE -> if (face.width() > 56 * dp) label(canvas, if (sliding) "◀    ▶" else if (singlish) "සිංහල" else "English", cx, cy, 14f, palette.faint)
+            Code.TO_LEFT -> drawArrow(canvas, cx, cy, -1)
+            Code.TO_RIGHT -> drawArrow(canvas, cx, cy, 1)
+            Code.FULL -> {
+                drawArrow(canvas, cx - 9 * dp, cy, -1)
+                drawArrow(canvas, cx + 9 * dp, cy, 1)
+            }
             Code.TEXT -> {
                 val out = output(key)
                 val sinhala = if (singlish && page == Page.LETTERS) hint(out) else null
-                if (sinhala != null) {
+                if (sinhala != null && face.height() < 38 * dp) { // a low key: side by side
+                    label(canvas, out, cx - 5 * dp, cy, 20f, palette.ink)
+                    label(canvas, sinhala, cx + minOf(face.width() * 0.32f, 14 * dp), cy - 5 * dp, 11f, palette.faint)
+                } else if (sinhala != null) {
                     label(canvas, out, cx, cy + 5 * dp, 21f, palette.ink)
                     label(canvas, sinhala, face.right - 10 * dp, face.top + 10 * dp, 12f, palette.faint)
                 } else {
@@ -202,14 +261,22 @@ class KeyboardView(
     }
 
     private fun label(canvas: Canvas, s: String, cx: Float, cy: Float, size: Float, color: Int, bold: Boolean = false) {
-        text.textSize = size * dp
+        text.textSize = size * dp * textScale
         text.color = color
         text.typeface = when {
             sinhalaFont != null && s[0].code in 0xD80..0xDFF -> sinhalaFont
             bold -> Typeface.DEFAULT_BOLD
             else -> Typeface.DEFAULT
         }
-        canvas.drawText(s, cx, cy + size * dp * 0.36f, text)
+        canvas.drawText(s, cx, cy + size * dp * textScale * 0.36f, text)
+    }
+
+    private fun drawArrow(canvas: Canvas, cx: Float, cy: Float, way: Int) {
+        path.rewind()
+        path.moveTo(cx - 3 * way * dp, cy - 7 * dp)
+        path.lineTo(cx + 4 * way * dp, cy)
+        path.lineTo(cx - 3 * way * dp, cy + 7 * dp)
+        canvas.drawPath(path, icon)
     }
 
     private fun drawShift(canvas: Canvas, cx: Float, cy: Float) {
@@ -272,7 +339,7 @@ class KeyboardView(
     }
 
     private fun feedback(key: Key) {
-        if (options.vibrate) performHapticFeedback(HapticFeedbackConstants.KEYBOARD_TAP)
+        if (options.vibrate) buzz.play()
         if (options.sound) {
             audio.playSoundEffect(
                 when (key.code) {

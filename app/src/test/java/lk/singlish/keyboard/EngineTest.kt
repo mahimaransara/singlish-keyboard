@@ -22,4 +22,10 @@ class EngineTest {
         }
         assertEquals(emptyList<String>(), wrong)
     }
+
+    @Test
+    fun everyLetterKeyTypesSinhala() {
+        val dead = (('a'..'z') + ('A'..'Z')).filter { key -> engine.convertWord(key.toString()).any { it.code < 0x0D80 } }
+        assertEquals(emptyList<Char>(), dead)
+    }
 }

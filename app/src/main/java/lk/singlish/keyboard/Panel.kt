@@ -12,6 +12,7 @@ import android.graphics.Paint
 import android.graphics.Rect
 import android.graphics.Shader
 import android.graphics.Typeface
+import android.graphics.drawable.Drawable
 import android.graphics.drawable.GradientDrawable
 import android.graphics.drawable.InsetDrawable
 import android.graphics.drawable.RippleDrawable
@@ -29,11 +30,14 @@ import android.widget.ScrollView
 import android.widget.TextView
 import java.io.File
 
-/** The whole keyboard: a small bar on top, and below it the keys or the clipboard list. */
+/** What is shown instead of the keys. */
+enum class Sheet { NONE, CLIPBOARD, TOOLS, SHORTCUTS, GESTURES, WORDS }
+
+/** The whole keyboard: a small bar on top, and below it the keys or one of the sheets. */
 @SuppressLint("ViewConstructor")
 class Panel(
     context: Context,
-    prefs: Prefs,
+    private val prefs: Prefs,
     private val clips: Clips,
     hint: (String) -> String?,
     private val actions: Actions?,
@@ -45,6 +49,11 @@ class Panel(
         fun onSettings()
         fun onPaste(text: String)
         fun onSuggestion(text: String)
+        fun onOpen(screen: Class<*>, action: String? = null)
+
+        /** A setting changed inside the keyboard. */
+        fun onChanged()
+        fun savedWords(): List<String>
     }
 
     private val dp = resources.displayMetrics.density
@@ -74,7 +83,7 @@ class Panel(
     private val from = Rect()
     private val to = Rect()
 
-    val keys = KeyboardView(context, palette, pictureFile != null, prefs.extraRow, font, prefs.keyOpacity, hint)
+    val keys = KeyboardView(context, palette, pictureFile != null, prefs.extraRow, prefs.arrange(), font, prefs.keyOpacity, hint)
     private val list = LinearLayout(context).apply { orientation = VERTICAL }
     private val scroll = ScrollView(context).apply { addView(list); visibility = View.GONE }
     private val message = label(13f, palette.faint).apply { gravity = Gravity.CENTER; maxLines = 2 }
@@ -96,7 +105,8 @@ class Panel(
         background = RippleDrawable(ColorStateList.valueOf(palette.pressed), InsetDrawable(edge, (4 * dp).toInt(), (8 * dp).toInt(), (4 * dp).toInt(), (8 * dp).toInt()), null)
         setOnClickListener { actions?.onLanguage() }
     }
-    private val clipboard = button(R.drawable.ic_clipboard, R.string.clipboard) { showClipboard(!clipboardOpen) }
+    private val clipboard = button(R.drawable.ic_clipboard, R.string.clipboard) { show(if (sheet == Sheet.CLIPBOARD) Sheet.NONE else Sheet.CLIPBOARD) }
+    private val tools = button(R.drawable.ic_tools, R.string.tools) { show(if (sheet == Sheet.NONE || sheet == Sheet.CLIPBOARD) Sheet.TOOLS else Sheet.NONE) }
     private val settings = button(R.drawable.ic_settings, R.string.settings) { actions?.onSettings() }
     private val voice = button(R.drawable.ic_mic, R.string.voice) { actions?.onVoice() }
     private val chips = List(3) {
@@ -114,7 +124,9 @@ class Panel(
 
     private val hasClipboard = prefs.clipboard
     private var voiceVisible = true
-    val clipboardOpen get() = scroll.visibility == View.VISIBLE
+    private var suggesting = false
+    var sheet = Sheet.NONE
+        private set
 
     init {
         orientation = VERTICAL
@@ -125,12 +137,13 @@ class Panel(
             addView(logo, size(48, 44))
             addView(language, size(68, 44))
             addView(clipboard, size(48, 44))
+            addView(tools, size(48, 44))
             for (chip in chips) addView(chip, LayoutParams(0, LayoutParams.MATCH_PARENT, 1f))
             addView(message, LayoutParams(0, LayoutParams.MATCH_PARENT, 1f))
             addView(voice, size(48, 44))
             addView(settings, size(48, 44))
         }
-        clipboard.visibility = if (hasClipboard) View.VISIBLE else View.GONE
+        refreshBar()
         showLanguage(true)
         addView(bar, LayoutParams(LayoutParams.MATCH_PARENT, (44 * dp).toInt()))
         val body = FrameLayout(context).apply { clipChildren = false }
@@ -156,7 +169,7 @@ class Panel(
 
     /** While a word is being typed the suggestions take the place of the buttons. */
     fun showSuggestions(list: List<String>) {
-        val show = list.isNotEmpty() && !clipboardOpen
+        val show = list.isNotEmpty() && sheet == Sheet.NONE
         chips.forEachIndexed { i, chip ->
             val visible = show && i < list.size
             if (visible) {
@@ -168,12 +181,19 @@ class Panel(
             }
             chip.visibility = if (visible) View.VISIBLE else View.GONE
         }
-        val others = if (show) View.GONE else View.VISIBLE
-        language.visibility = others
-        clipboard.visibility = if (hasClipboard) others else View.GONE
-        settings.visibility = others
-        message.visibility = others
-        voice.visibility = if (!show && voiceVisible) View.VISIBLE else View.GONE
+        suggesting = show
+        refreshBar()
+    }
+
+    /** Suggestions and messages need the room of the buttons. */
+    private fun refreshBar() {
+        val talking = !message.text.isNullOrEmpty()
+        fun View.visible(on: Boolean) { visibility = if (on) View.VISIBLE else View.GONE }
+        for (v in listOf(language, tools)) v.visible(!suggesting && !talking)
+        clipboard.visible(!suggesting && !talking && hasClipboard)
+        message.visible(!suggesting)
+        voice.visible(!suggesting && voiceVisible)
+        settings.visible(!suggesting)
     }
 
     override fun onWindowVisibilityChanged(visibility: Int) {
@@ -221,24 +241,147 @@ class Panel(
     fun showMessage(text: Int?, listening: Boolean) {
         message.text = text?.let { texts.getString(it) }
         voice.setColorFilter(if (listening) palette.accent else palette.ink)
+        refreshBar()
     }
 
     fun setVoiceVisible(visible: Boolean) {
         voiceVisible = visible
-        voice.visibility = if (visible) View.VISIBLE else View.GONE
+        refreshBar()
     }
 
-    fun showClipboard(open: Boolean) {
+    fun show(next: Sheet) {
+        sheet = next
+        val open = next != Sheet.NONE
         scroll.visibility = if (open) View.VISIBLE else View.GONE
         keys.visibility = if (open) View.INVISIBLE else View.VISIBLE
-        clipboard.setImageResource(if (open) R.drawable.ic_keyboard else R.drawable.ic_clipboard)
-        clipboard.contentDescription = texts.getString(if (open) R.string.back_to_keys else R.string.clipboard)
+        fun mark(button: ImageView, on: Boolean, icon: Int, name: Int) {
+            button.setImageResource(if (on) R.drawable.ic_keyboard else icon)
+            button.contentDescription = texts.getString(if (on) R.string.back_to_keys else name)
+        }
+        mark(clipboard, next == Sheet.CLIPBOARD, R.drawable.ic_clipboard, R.string.clipboard)
+        mark(tools, open && next != Sheet.CLIPBOARD, R.drawable.ic_tools, R.string.tools)
         if (!open) return
         showSuggestions(emptyList())
-        fillClipboard()
+        when (next) {
+            Sheet.CLIPBOARD -> fillClipboard()
+            Sheet.SHORTCUTS -> fillShortcuts()
+            Sheet.GESTURES -> fillGestures()
+            Sheet.WORDS -> fillWords()
+            else -> fillTools()
+        }
+        scroll.scrollTo(0, 0)
         scroll.alpha = 0f
         scroll.translationY = 12 * dp
         scroll.animate().alpha(1f).translationY(0f).duration = 140
+    }
+
+    // ---- tools ----
+
+    private fun fillTools() {
+        list.removeAllViews()
+        list.addView(title(R.string.arrange))
+        tiles(5, Arrange.values().map { a ->
+            tile(ArrangeIcon(a, palette.ink, dp), a.title, a == prefs.arrange()) {
+                prefs.setArrange(a)
+                show(Sheet.NONE)
+                actions?.onChanged()
+            }
+        })
+        list.addView(title(R.string.tools))
+        fun icon(id: Int) = context.getDrawable(id)!!.mutate().apply { setTint(palette.ink) }
+        tiles(5, listOf(
+            tile(icon(R.drawable.ic_shortcuts), R.string.use_shortcuts) { show(Sheet.SHORTCUTS) },
+            tile(icon(R.drawable.ic_gestures), R.string.gestures_short) { show(Sheet.GESTURES) },
+            tile(icon(R.drawable.ic_words), R.string.words_short) { show(Sheet.WORDS) },
+            tile(icon(R.drawable.ic_themes), R.string.themes) { actions?.onOpen(ThemeActivity::class.java) },
+            tile(icon(R.drawable.ic_settings), R.string.settings) { actions?.onSettings() },
+        ))
+    }
+
+    private fun title(id: Int) = label(13f, palette.faint).apply {
+        text = texts.getString(id)
+        typeface = Typeface.DEFAULT_BOLD
+        setPadding((14 * dp).toInt(), (6 * dp).toInt(), (14 * dp).toInt(), (2 * dp).toInt())
+    }
+
+    private fun solid(color: Int, radius: Float) = GradientDrawable().apply { cornerRadius = radius * dp; setColor(color) }
+
+    private fun pressable(back: GradientDrawable) = RippleDrawable(ColorStateList.valueOf(palette.pressed), back, null)
+
+    private fun tile(icon: Drawable, name: Int, chosen: Boolean = false, action: () -> Unit) = LinearLayout(context).apply {
+        orientation = VERTICAL
+        gravity = Gravity.CENTER
+        setPadding((2 * dp).toInt(), (8 * dp).toInt(), (2 * dp).toInt(), (6 * dp).toInt())
+        background = pressable(solid(palette.key, 12f).apply { if (chosen) setStroke((2 * dp).toInt(), palette.accent) })
+        addView(ImageView(context).apply { setImageDrawable(icon) }, size(34, 24))
+        addView(label(12f, palette.ink).apply { text = texts.getString(name); gravity = Gravity.CENTER; maxLines = 1; setPadding(0, (4 * dp).toInt(), 0, 0) })
+        isSelected = chosen
+        setOnClickListener { action() }
+    }
+
+    private fun tiles(perRow: Int, all: List<View>) {
+        val m = (4 * dp).toInt()
+        for (group in all.chunked(perRow)) list.addView(LinearLayout(context).apply {
+            setPadding(m, 0, m, 0)
+            for (v in group) addView(v, LayoutParams(0, LayoutParams.MATCH_PARENT, 1f).apply { setMargins(m, m, m, m) })
+        })
+    }
+
+    /** One line of a sheet. */
+    private fun entry(s: String, note: String? = null, color: Int = palette.ink, action: () -> Unit) = LinearLayout(context).apply {
+        gravity = Gravity.CENTER_VERTICAL
+        minimumHeight = (46 * dp).toInt()
+        setPadding((14 * dp).toInt(), 0, (14 * dp).toInt(), 0)
+        background = ripple()
+        addView(label(16f, color).apply { text = s; maxLines = 1; if (note != null) typeface = Typeface.DEFAULT_BOLD }, if (note == null) LayoutParams(0, LayoutParams.WRAP_CONTENT, 1f) else size(84, 24))
+        if (note != null) addView(label(16f, palette.ink).apply { text = note; maxLines = 1 }, LayoutParams(0, LayoutParams.WRAP_CONTENT, 1f))
+        setOnClickListener { action() }
+    }
+
+    private fun fillShortcuts() {
+        list.removeAllViews()
+        list.addView(entry("+ " + texts.getString(R.string.shortcut_add), color = palette.accent) { actions?.onOpen(ShortcutsActivity::class.java, ShortcutsActivity.ADD) })
+        for (s in prefs.shortcuts) list.addView(entry(s.short, s.full) { actions?.onPaste(s.full); show(Sheet.NONE) })
+        list.addView(entry(texts.getString(R.string.change), color = palette.accent) { actions?.onOpen(ShortcutsActivity::class.java) })
+    }
+
+    private fun fillWords() {
+        list.removeAllViews()
+        val words = actions?.savedWords().orEmpty()
+        if (words.isEmpty()) list.addView(note(R.string.words_empty))
+        for (word in words.take(60)) list.addView(entry(word) { actions?.onPaste("$word "); show(Sheet.NONE) })
+        list.addView(entry(texts.getString(R.string.words_manage), color = palette.accent) { actions?.onOpen(WordsActivity::class.java) })
+    }
+
+    private fun note(id: Int) = label(14f, palette.ink).apply {
+        text = texts.getString(id)
+        setPadding((14 * dp).toInt(), (10 * dp).toInt(), (14 * dp).toInt(), (6 * dp).toInt())
+    }
+
+    private fun fillGestures() {
+        list.removeAllViews()
+        fun toggle(name: Int, about: Int, on: Boolean, change: (Boolean) -> Unit) {
+            val row = LinearLayout(context).apply { gravity = Gravity.CENTER_VERTICAL; background = ripple(); setPadding((14 * dp).toInt(), (6 * dp).toInt(), (14 * dp).toInt(), (6 * dp).toInt()) }
+            row.addView(LinearLayout(context).apply {
+                orientation = VERTICAL
+                addView(label(16f, palette.ink).apply { text = texts.getString(name) })
+                addView(label(13f, palette.faint).apply { text = texts.getString(about) })
+            }, LayoutParams(0, LayoutParams.WRAP_CONTENT, 1f))
+            val state = label(14f, palette.onAccent).apply { gravity = Gravity.CENTER; typeface = Typeface.DEFAULT_BOLD }
+            var now = on
+            fun mark() {
+                state.text = if (now) "ON" else "OFF"
+                state.setTextColor(if (now) palette.onAccent else palette.ink)
+                state.background = solid(if (now) palette.accent else palette.special, 14f)
+            }
+            mark()
+            row.addView(state, size(56, 28).apply { marginStart = (10 * dp).toInt() })
+            row.setOnClickListener { now = !now; mark(); change(now); actions?.onChanged() }
+            list.addView(row)
+        }
+        toggle(R.string.gestures, R.string.gestures_note, prefs.gestures) { prefs.gestures = it }
+        toggle(R.string.space_cursor, R.string.space_cursor_note, prefs.spaceCursor) { prefs.spaceCursor = it }
+        toggle(R.string.double_space, R.string.double_space_note, prefs.doubleSpace) { prefs.doubleSpace = it }
     }
 
     private fun fillClipboard() {
@@ -258,7 +401,7 @@ class Panel(
                 gravity = Gravity.CENTER_VERTICAL
                 setPadding(pad, pad / 2, pad, pad / 2)
                 background = ripple()
-                setOnClickListener { actions?.onPaste(text); showClipboard(false) }
+                setOnClickListener { actions?.onPaste(text); show(Sheet.NONE) }
             }, LayoutParams(0, LayoutParams.WRAP_CONTENT, 1f))
             row.addView(button(R.drawable.ic_close, R.string.delete) { clips.remove(text); fillClipboard() }, size(48, 48))
             list.addView(row, LayoutParams(LayoutParams.MATCH_PARENT, LayoutParams.WRAP_CONTENT).apply {
@@ -311,7 +454,9 @@ class Panel(
         @Suppress("DEPRECATION")
         val bottom = if (Build.VERSION.SDK_INT >= 30) insets.getInsets(WindowInsets.Type.navigationBars() or WindowInsets.Type.captionBar()).bottom
         else insets.systemWindowInsetBottom
-        if (bottom != paddingBottom) setPadding(0, 0, 0, bottom)
+        // Lying on its side, a phone can have the camera hole beside the keys.
+        val hole = if (Build.VERSION.SDK_INT >= 30) insets.getInsets(WindowInsets.Type.displayCutout()) else null
+        setPadding(hole?.left ?: 0, 0, hole?.right ?: 0, bottom)
         return insets
     }
 
@@ -327,4 +472,29 @@ class Panel(
                 Settings.Global.getFloat(context.contentResolver, Settings.Global.ANIMATOR_DURATION_SCALE, 1f) != 0f
         }
     }
+}
+
+/** A tiny keyboard that shows where the keys go. */
+class ArrangeIcon(private val arrange: Arrange, color: Int, private val dp: Float) : Drawable() {
+    private val paint = Paint(Paint.ANTI_ALIAS_FLAG).apply { this.color = color }
+
+    override fun draw(canvas: Canvas) {
+        val w = bounds.width().toFloat()
+        val h = bounds.height().toFloat()
+        val gap = if (arrange == Arrange.SPLIT) w * 0.28f else 0f
+        val span = if (arrange == Arrange.FULL || arrange == Arrange.SPLIT) w else w * 0.58f
+        val start = bounds.left + when (arrange) { Arrange.RIGHT -> w - span; Arrange.MIDDLE -> (w - span) / 2; else -> 0f }
+        val cell = (span - gap) / 6
+        for (y in 0 until 3) for (x in 0 until 6) {
+            val left = start + x * cell + if (x >= 3) gap else 0f
+            val top = bounds.top + y * h / 3
+            canvas.drawRoundRect(left + 0.6f * dp, top + dp, left + cell - 0.6f * dp, top + h / 3 - dp, dp, dp, paint)
+        }
+    }
+
+    override fun setAlpha(alpha: Int) { paint.alpha = alpha }
+    override fun setColorFilter(filter: android.graphics.ColorFilter?) { paint.colorFilter = filter }
+
+    @Deprecated("Deprecated in Java")
+    override fun getOpacity() = android.graphics.PixelFormat.TRANSLUCENT
 }

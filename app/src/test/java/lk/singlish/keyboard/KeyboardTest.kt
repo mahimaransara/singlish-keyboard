@@ -86,11 +86,30 @@ class KeyboardTest {
         }
     }
 
+    /** Ends the small fade-in, which has no frames here. */
+    private fun showNow(v: View) {
+        v.animate().cancel()
+        v.alpha = 1f
+        v.translationY = 0f
+        if (v is ViewGroup) for (i in 0 until v.childCount) showNow(v.getChildAt(i))
+    }
+
     private fun shot(v: View, name: String) {
         val b = Bitmap.createBitmap(v.width, v.height, Bitmap.Config.ARGB_8888)
         v.draw(Canvas(b))
         val dir = File(System.getProperty("shots") ?: return).apply { mkdirs() }
         File(dir, "$name.png").outputStream().use { b.compress(Bitmap.CompressFormat.PNG, 100, it) }
+    }
+
+    @Test fun vibratesEvenWhenThePhoneHasTouchVibrationOff() {
+        android.provider.Settings.System.putInt(service.contentResolver, "haptic_feedback_enabled", 0)
+        assertFalse(prefs.vibrate) // follows the phone until it is chosen here
+        prefs.vibrate = true
+        open()
+        val motor = shadowOf(service.getSystemService(android.os.Vibrator::class.java))
+        type("q")
+        assert(motor.isVibrating || motor.effectId == android.os.VibrationEffect.EFFECT_CLICK) { "no vibration" }
+        assertEquals("ද්", field.text.toString())
     }
 
     @Test fun singlishSentence() {
@@ -174,14 +193,14 @@ class KeyboardTest {
         for (text in listOf("ආයුබෝවන්", "hello", "ආයුබෝවන්")) manager.setPrimaryClip(ClipData.newPlainText("", text))
         shadowOf(Looper.getMainLooper()).idle()
         type("mama")
-        panel.showClipboard(true)
+        panel.show(Sheet.CLIPBOARD)
         lay(panel, 720)
         shot(panel, "clipboard")
         assertEquals(1, texts(panel).count { it.text.toString() == "ආයුබෝවන්" })
         texts(panel).first { it.text.toString() == "hello" }.performClick()
         assertEquals("මමhello", field.text.toString())
-        assertFalse(panel.clipboardOpen)
-        panel.showClipboard(true)
+        assertEquals(Sheet.NONE, panel.sheet)
+        panel.show(Sheet.CLIPBOARD)
         texts(panel).first { it.text.toString() == prefs.localized().getString(R.string.clear_all) }.performClick()
         assertEquals("[]", prefs.clips)
     }
@@ -284,7 +303,10 @@ class KeyboardTest {
         shot(panel, "suggestions")
         texts(panel).first { it.text.toString() == "ගෙදර" }.performClick()
         assertEquals("ගෙදර ", field.text.toString())
+        type("qavas")
+        assert("දවස" in words()) { words().toString() }
         code(Code.LANGUAGE)
+        field.setText("")
         type("definately")
         assertEquals("definitely", words()[1])
     }
@@ -374,6 +396,90 @@ class KeyboardTest {
             assertEquals(keys + room, panel.height)
         }
         shot(panel, "system-buttons")
+    }
+
+    private fun checkArrangements(width: Int, name: String) {
+        for (arrange in Arrange.values()) {
+            prefs.setArrange(arrange)
+            open()
+            lay(panel, width)
+            // Every key of every page still types itself and none lies over another.
+            for (page in Page.values()) {
+                for (key in Layouts.rows(page, ExtraRow.NONE).flatten().filter { it.code == Code.TEXT }) {
+                    view.page = page
+                    val before = field.text.length
+                    press { it.text == key.text }
+                    assert(field.text.length > before) { "$arrange $page ${key.text}" }
+                    code(Code.ENTER)
+                }
+            }
+            view.page = Page.LETTERS
+            field.setText("")
+            service.onUpdateSelection(9, 9, 0, 0, -1, -1)
+            type("mama")
+            assertEquals("මම", field.text.toString())
+            assert(panel.height < service.resources.displayMetrics.heightPixels * 0.6) { "too high: ${panel.height}" }
+            type(" ")
+            shot(panel, "arrange-$name-${arrange.name.lowercase()}")
+        }
+    }
+
+    @Test fun arrangements() = checkArrangements(720, "upright")
+
+    @Test @Config(qualifiers = "w720dp-h360dp-land-xhdpi") fun arrangementsLying() {
+        prefs.extraRow = ExtraRow.BOTH
+        checkArrangements(1440, "lying")
+        assertEquals(Arrange.FULL, prefs.arrange(lying = false)) // kept apart from the upright phone
+    }
+
+    @Test fun flipAndFullButtons() {
+        prefs.setArrange(Arrange.LEFT)
+        open()
+        code(Code.TO_RIGHT)
+        assertEquals(Arrange.RIGHT, prefs.arrange())
+        open()
+        code(Code.FULL)
+        assertEquals(Arrange.FULL, prefs.arrange())
+    }
+
+    @Test fun toolsSheet() {
+        prefs.learn = true
+        open()
+        type("nimesh nimesh ")
+        val app = shadowOf(service.application)
+        fun tap(id: Int) = texts(panel).first { it.text.toString() == prefs.localized().getString(id) }.let { t ->
+            generateSequence<View>(t) { it.parent as? View }.first { it.hasOnClickListeners() }.performClick()
+        }
+        fun look(name: String) { shadowOf(Looper.getMainLooper()).idleFor(java.time.Duration.ofSeconds(1)); lay(panel, 720); showNow(panel); shot(panel, "tools-$name") }
+        for (language in listOf("en", "si")) {
+            prefs.language = language
+            open()
+            panel.show(Sheet.TOOLS)
+            look(language)
+            tap(R.string.use_shortcuts)
+            look("shortcuts-$language")
+            panel.show(Sheet.WORDS)
+            look("words-$language")
+            panel.show(Sheet.GESTURES)
+            look("gestures-$language")
+        }
+        panel.show(Sheet.SHORTCUTS)
+        texts(panel).first { it.text.toString() == "Good night" }.let { (it.parent as View).performClick() }
+        assertEquals("Good night", field.text.toString())
+        panel.show(Sheet.GESTURES)
+        tap(R.string.double_space)
+        assertFalse(prefs.doubleSpace)
+        panel.show(Sheet.TOOLS)
+        tap(R.string.arrange_split)
+        assertEquals(Arrange.SPLIT, prefs.arrange())
+        for ((name, screen) in listOf(R.string.themes to ThemeActivity::class.java, R.string.settings to SettingsActivity::class.java)) {
+            panel.show(Sheet.TOOLS)
+            tap(name)
+            assertEquals(screen.name, app.nextStartedActivity.component!!.className)
+        }
+        panel.show(Sheet.SHORTCUTS)
+        texts(panel).first { it.text.startsWith("+") }.let { (it.parent as View).performClick() }
+        assertEquals(ShortcutsActivity.ADD, app.nextStartedActivity.action)
     }
 
     @Test fun popupIsDrawn() {

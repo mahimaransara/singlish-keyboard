@@ -12,6 +12,11 @@ object Code {
     const val LETTERS = 6
     const val SYMBOLS = 7
     const val SYMBOLS_MORE = 8
+
+    // Beside keys that are gathered in one place.
+    const val TO_LEFT = 9
+    const val TO_RIGHT = 10
+    const val FULL = 11
 }
 
 enum class Page { LETTERS, SYMBOLS, SYMBOLS_MORE }

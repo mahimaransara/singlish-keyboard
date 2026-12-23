@@ -96,6 +96,7 @@ class Words(private val context: Context, private val engine: SinglishEngine) {
         private val FOLD = listOf(
             "|" to "", "^" to "", "z" to "", "x" to "n", "w" to "v", "chh" to "ch", "gn" to "n", "kn" to "n", "jn" to "n",
             "th" to "t", "dh" to "d", "sh" to "s", "kh" to "k", "gh" to "g", "ph" to "p", "bh" to "b", "jh" to "j",
+            "ch" to "c", "q" to "d",
             "ae" to "a", "ea" to "e", "ie" to "i", "oe" to "o",
         )
 

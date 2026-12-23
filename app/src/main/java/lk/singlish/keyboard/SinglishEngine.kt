@@ -55,10 +55,10 @@ class SinglishEngine(rulesJson: String) {
                 if (isKey(s)) { key = s; break }
             }
             if (key == null) {
-                // A capital with no meaning of its own (M, Y ...) acts as the small letter.
+                // A capital with no meaning of its own (M, X ...) acts as the small letter.
                 val ch = word[i]
                 val lower = if (ch in 'A'..'Z') (ch + 32).toString() else ""
-                key = if (lower in consonants) lower else ch.toString()
+                key = if (lower in consonants || lower in marks) lower else ch.toString()
             }
             out.add(key)
             i += key.length

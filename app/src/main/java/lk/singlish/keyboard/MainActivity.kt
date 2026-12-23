@@ -39,13 +39,18 @@ class MainActivity : Screen() {
     private fun isEnabled() = manager.enabledInputMethodList.any { it.packageName == packageName }
     private fun isChosen() = isEnabled() && Settings.Secure.getString(contentResolver, Settings.Secure.DEFAULT_INPUT_METHOD).orEmpty().startsWith("$packageName/")
 
+    private var homeWasChosen = false
+
     private fun next() {
         val now = when {
             prefs.language == null -> Step.WELCOME
             !isChosen() && !skipped -> Step.SETUP
             else -> Step.HOME
         }
-        if (now == step) return
+        // The home screen also shows whether this is the phone's keyboard, so it is drawn again when that changes.
+        val chosen = isChosen()
+        if (now == step && (now != Step.HOME || chosen == homeWasChosen)) return
+        homeWasChosen = chosen
         step = now
         when (now) {
             Step.WELCOME -> welcome()

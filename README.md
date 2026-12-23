@@ -11,6 +11,8 @@ A small, free Android keyboard for Sinhala. Type with English letters and get Si
 - Singlish typing by rules for the whole Sinhala alphabet, plus a normal English layout. The app shows how to type each letter.
 - Word suggestions and spelling help. It learns your own words only if you turn that on, and keeps them on the phone. You can view, delete, back up and restore them.
 - Shortcuts, such as `GM` for "Good morning", and your own.
+- Tools panel in the bar: key position, shortcuts, gestures, my words, themes and settings.
+- Keys across the full width, at the left, middle or right, or split in two. The choice is kept apart for a phone held upright and sideways.
 - Dark, light and slowly moving colour themes, or your own photo behind the keys.
 - An optional row of numbers, emoji or both, a clipboard list, and a choice of Sinhala fonts for the keys.
 - Voice typing through the speech service that is already on the phone.

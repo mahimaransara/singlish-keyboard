@@ -86,9 +86,9 @@ class KeyboardService : InputMethodService(), KeyboardView.Listener, Panel.Actio
         val p = panel ?: return
         val v = p.keys
         p.showLanguage(typist.singlish)
-        v.options = KeyOptions(prefs.vibrate, prefs.sound, prefs.popup, prefs.gestures, prefs.spaceCursor)
+        v.options = options()
         if (!restarting) {
-            p.showClipboard(false)
+            p.show(Sheet.NONE)
             p.showMessage(null, false)
             v.page = if (isNumberField(info)) Page.SYMBOLS else Page.LETTERS
             if (prefs.seasonal) p.playSeason()
@@ -99,6 +99,8 @@ class KeyboardService : InputMethodService(), KeyboardView.Listener, Panel.Actio
         suggestedFor = null
         updateSuggestions()
     }
+
+    private fun options() = KeyOptions(prefs.vibrate, prefs.sound, prefs.popup, prefs.gestures, prefs.spaceCursor)
 
     override fun onFinishInputView(finishing: Boolean) {
         voice.stop()
@@ -134,12 +136,32 @@ class KeyboardService : InputMethodService(), KeyboardView.Listener, Panel.Actio
             Code.ENTER -> enter()
             Code.SHIFT -> shift(v)
             Code.LANGUAGE -> onLanguage()
+            Code.TO_LEFT -> arrange(Arrange.LEFT)
+            Code.TO_RIGHT -> arrange(Arrange.RIGHT)
+            Code.FULL -> arrange(Arrange.FULL)
             Code.LETTERS -> v.page = Page.LETTERS
             Code.SYMBOLS -> v.page = Page.SYMBOLS
             Code.SYMBOLS_MORE -> v.page = Page.SYMBOLS_MORE
         }
         updateSuggestions()
     }
+
+    private fun arrange(value: Arrange) {
+        prefs.setArrange(value)
+        onChanged()
+    }
+
+    override fun onChanged() {
+        val p = panel ?: return
+        p.keys.options = options()
+        doubleSpace = prefs.doubleSpace && !typist.plain
+        // Not at once: the key that asked for it is still being let go.
+        if (look != prefs.look()) p.post { if (isInputViewShown) onStartInputView(currentInputEditorInfo, true) }
+    }
+
+    override fun savedWords() = words.saved()
+
+    override fun onOpen(screen: Class<*>, action: String?) = openSettings(action, screen)
 
     override fun onLanguage() {
         val p = panel ?: return
@@ -149,7 +171,7 @@ class KeyboardService : InputMethodService(), KeyboardView.Listener, Panel.Actio
         p.showLanguage(typist.singlish)
         p.keys.shift = Shift.OFF
         p.keys.page = Page.LETTERS
-        if (p.clipboardOpen) p.showClipboard(false)
+        p.show(Sheet.NONE)
         autoCapital()
     }
 

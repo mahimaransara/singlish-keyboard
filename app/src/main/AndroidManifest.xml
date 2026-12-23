@@ -2,6 +2,8 @@
 <manifest xmlns:android="http://schemas.android.com/apk/res/android">
     <!-- Only for the voice button. There is no INTERNET permission, so the app cannot send anything out itself. -->
     <uses-permission android:name="android.permission.RECORD_AUDIO" />
+    <!-- For the short vibration on a key press. -->
+    <uses-permission android:name="android.permission.VIBRATE" />
     <uses-feature
         android:name="android.hardware.microphone"
         android:required="false" />
