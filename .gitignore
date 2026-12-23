@@ -1,0 +1,11 @@
+.gradle/
+.idea/
+.kotlin/
+build/
+local.properties
+*.iml
+
+# Signing keys and their passwords must never be committed.
+*.jks
+*.keystore
+signing.properties
