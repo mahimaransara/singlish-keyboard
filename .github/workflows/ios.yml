@@ -1,0 +1,38 @@
+name: iOS
+on:
+  push:
+    paths: ["ios/**", "app/src/main/assets/**", ".github/workflows/ios.yml"]
+  workflow_dispatch:
+permissions:
+  contents: write # keeps the trial build and its pictures on a draft release, which only the owner sees
+concurrency: { group: "ios-${{ github.ref }}", cancel-in-progress: true }
+
+jobs:
+  test:
+    runs-on: macos-26
+    timeout-minutes: 40
+    env: { GH_TOKEN: "${{ github.token }}" }
+    steps:
+      - uses: actions/checkout@v4
+      - run: brew install xcodegen
+      - name: Build and test in the simulator
+        run: ios/tools/test.sh
+      - name: Keep the pictures
+        if: always()
+        run: |
+          mkdir -p /tmp/shots && cp /tmp/*.log /tmp/shots/ 2>/dev/null || true
+          tar czf /tmp/ios-test.tgz -C /tmp shots
+          ios/tools/keep.sh /tmp/ios-test.tgz
+
+  ipa:
+    runs-on: macos-26
+    timeout-minutes: 30
+    env: { GH_TOKEN: "${{ github.token }}" }
+    steps:
+      - uses: actions/checkout@v4
+      - run: brew install xcodegen
+      - name: Build for iPhone
+        run: ios/tools/ipa.sh
+      - name: Keep the build
+        if: always()
+        run: ios/tools/keep.sh /tmp/ipa.log /tmp/*.ipa

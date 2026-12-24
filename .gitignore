@@ -9,3 +9,10 @@ local.properties
 *.jks
 *.keystore
 signing.properties
+
+# Made by xcodegen from ios/project.yml
+ios/*.xcodeproj/
+ios/App/Info.plist
+ios/App/App.entitlements
+ios/Keyboard/Info.plist
+ios/Keyboard/Keys.entitlements

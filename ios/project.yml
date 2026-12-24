@@ -1,0 +1,110 @@
+# Makes SinglishKeyboard.xcodeproj: run `xcodegen` in this folder.
+name: SinglishKeyboard
+options:
+  bundleIdPrefix: lk.singlish
+  deploymentTarget: { iOS: "15.0" }
+  createIntermediateGroups: true
+settings:
+  base:
+    SWIFT_VERSION: "5.0"
+    MARKETING_VERSION: "0.1"
+    CURRENT_PROJECT_VERSION: "1"
+    TARGETED_DEVICE_FAMILY: "1"
+    ENABLE_USER_SCRIPT_SANDBOXING: YES
+    # Set your team here, or with DEVELOPMENT_TEAM=... on the command line, to run on a phone.
+    DEVELOPMENT_TEAM: ""
+fileGroups: [README.md]
+targetTemplates:
+  Both:
+    sources:
+      - Core
+      - Shared
+      - path: Resources/texts.json
+        buildPhase: resources
+      # The same files as the Android app.
+      - path: ../app/src/main/assets/singlish_rules.json
+        buildPhase: resources
+      - path: ../app/src/main/assets/fonts
+        type: group
+        buildPhase: resources
+      - path: ../app/src/main/assets/words.txt
+        buildPhase: resources
+      - path: ../app/src/main/assets/words-en.txt
+        buildPhase: resources
+      - path: ../app/src/main/assets/emoji.txt
+        buildPhase: resources
+      - path: Resources/PrivacyInfo.xcprivacy
+        buildPhase: resources
+targets:
+  SinglishKeyboard:
+    type: application
+    platform: iOS
+    templates: [Both]
+    sources:
+      - App
+      - path: ../app/src/main/assets/licences
+        type: group
+        buildPhase: resources
+    dependencies:
+      - target: Keys
+    info:
+      path: App/Info.plist
+      properties:
+        CFBundleDisplayName: Singlish Keyboard
+        CFBundleShortVersionString: $(MARKETING_VERSION)
+        CFBundleVersion: $(CURRENT_PROJECT_VERSION)
+        UILaunchScreen: { UIColorName: AccentColor }
+        UISupportedInterfaceOrientations: [UIInterfaceOrientationPortrait, UIInterfaceOrientationLandscapeLeft, UIInterfaceOrientationLandscapeRight]
+        ITSAppUsesNonExemptEncryption: false
+    entitlements:
+      path: App/App.entitlements
+      properties:
+        com.apple.security.application-groups: [group.lk.singlish.keyboard]
+    settings:
+      base:
+        PRODUCT_BUNDLE_IDENTIFIER: lk.singlish.keyboard
+        ASSETCATALOG_COMPILER_APPICON_NAME: AppIcon
+        ASSETCATALOG_COMPILER_GLOBAL_ACCENT_COLOR_NAME: AccentColor
+  Keys:
+    type: app-extension
+    platform: iOS
+    templates: [Both]
+    sources: [Keyboard]
+    info:
+      path: Keyboard/Info.plist
+      properties:
+        CFBundleDisplayName: Singlish Keyboard
+        CFBundleShortVersionString: $(MARKETING_VERSION)
+        CFBundleVersion: $(CURRENT_PROJECT_VERSION)
+        NSExtension:
+          NSExtensionPointIdentifier: com.apple.keyboard-service
+          NSExtensionPrincipalClass: $(PRODUCT_MODULE_NAME).KeyboardViewController
+          NSExtensionAttributes:
+            IsASCIICapable: true
+            PrefersRightToLeft: false
+            PrimaryLanguage: si-LK
+            RequestsOpenAccess: true
+    entitlements:
+      path: Keyboard/Keys.entitlements
+      properties:
+        com.apple.security.application-groups: [group.lk.singlish.keyboard]
+    settings:
+      base:
+        PRODUCT_BUNDLE_IDENTIFIER: lk.singlish.keyboard.keys
+        APPLICATION_EXTENSION_API_ONLY: YES
+  Tests:
+    type: bundle.unit-test
+    platform: iOS
+    sources: [Tests]
+    dependencies: [{ target: SinglishKeyboard }]
+    settings: { base: { GENERATE_INFOPLIST_FILE: YES } }
+  UITests:
+    type: bundle.ui-testing
+    platform: iOS
+    sources: [UITests]
+    dependencies: [{ target: SinglishKeyboard }]
+    settings: { base: { GENERATE_INFOPLIST_FILE: YES } }
+schemes:
+  SinglishKeyboard:
+    build: { targets: { SinglishKeyboard: all } }
+    test: { targets: [Tests, UITests] }

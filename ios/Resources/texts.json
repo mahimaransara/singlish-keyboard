@@ -1,0 +1,590 @@
+{
+ "good_morning": [
+  "Good morning",
+  "සුබ උදෑසනක්"
+ ],
+ "good_afternoon": [
+  "Good afternoon",
+  "සුබ දහවලක්"
+ ],
+ "good_evening": [
+  "Good evening",
+  "සුබ සන්ධ්‍යාවක්"
+ ],
+ "good_night": [
+  "Good night",
+  "සුබ රාත්‍රියක්"
+ ],
+ "welcome": [
+  "Welcome to Singlish Keyboard",
+  "Singlish Keyboard එකට සාදරයෙන් පිළිගන්නවා"
+ ],
+ "choose_language": [
+  "Choose the app language",
+  "App එකේ භාෂාව තෝරන්න"
+ ],
+ "next": [
+  "Next",
+  "ඊළඟ"
+ ],
+ "back": [
+  "Back",
+  "ආපහු"
+ ],
+ "later": [
+  "Later",
+  "පස්සේ කරන්නම්"
+ ],
+ "setup_title": [
+  "Make it your keyboard",
+  "මේක ඔයාගේ keyboard එක කරගන්න"
+ ],
+ "step_1": [
+  "Step 1 of 2",
+  "පියවර 1 / 2"
+ ],
+ "step_2": [
+  "Step 2 of 2",
+  "පියවර 2 / 2"
+ ],
+ "setup_enable": [
+  "Open Settings, tap Keyboards, and turn on Singlish Keyboard. Then come back here.",
+  "Settings එක ඇරලා, Keyboards ඔබලා, Singlish Keyboard එක on කරන්න. ඊට පස්සේ ආපහු මෙතනට එන්න."
+ ],
+ "setup_missing": [
+  "Singlish Keyboard is not your keyboard yet.",
+  "Singlish Keyboard එක තාම ඔයාගේ keyboard එක කරලා නැහැ."
+ ],
+ "setup_now": [
+  "Set it up now",
+  "දැන් හදාගන්න"
+ ],
+ "themes": [
+  "Themes",
+  "Themes"
+ ],
+ "themes_note": [
+  "Colours and your photo",
+  "පාට සහ ඔයාගේ photo එක"
+ ],
+ "settings": [
+  "Settings",
+  "Settings"
+ ],
+ "settings_note": [
+  "Typing, words and sounds",
+  "Typing, වචන සහ sound"
+ ],
+ "try_title": [
+  "Type and try",
+  "Type කරලා බලන්න"
+ ],
+ "guide": [
+  "How to type each letter",
+  "අකුරු type කරන විදිය"
+ ],
+ "guide_note": [
+  "English letters for every Sinhala letter",
+  "හැම සිංහල අකුරකටම ඔබන්න ඕන ඉංග්‍රීසි අකුරු"
+ ],
+ "theme_auto_group": [
+  "Automatic",
+  "ඉබේ මාරු වෙන"
+ ],
+ "theme_dark_group": [
+  "Dark",
+  "Dark"
+ ],
+ "theme_light_group": [
+  "Light",
+  "Light"
+ ],
+ "theme_moving_group": [
+  "Moving colours",
+  "හෙමින් මාරු වෙන පාට"
+ ],
+ "theme_phone": [
+  "Like the phone",
+  "ෆෝන් එකේ විදියට"
+ ],
+ "theme_dark": [
+  "Dark",
+  "Dark"
+ ],
+ "theme_night": [
+  "Pitch black",
+  "තද කළු"
+ ],
+ "theme_lagoon": [
+  "Lagoon",
+  "කලපුව"
+ ],
+ "theme_sunset": [
+  "Sunset",
+  "හිරු බැසීම"
+ ],
+ "theme_forest": [
+  "Forest",
+  "කැලෑව"
+ ],
+ "theme_light": [
+  "Light",
+  "Light"
+ ],
+ "theme_paddy": [
+  "Paddy field",
+  "කුඹුර"
+ ],
+ "theme_rose": [
+  "Rose",
+  "රෝස"
+ ],
+ "theme_sky": [
+  "Sky",
+  "අහස"
+ ],
+ "theme_sand": [
+  "Sand",
+  "වැලි"
+ ],
+ "theme_aurora": [
+  "Aurora",
+  "අරුණලු"
+ ],
+ "theme_ocean": [
+  "Ocean",
+  "මුහුද"
+ ],
+ "theme_ember": [
+  "Ember",
+  "ගිනි පුපුරු"
+ ],
+ "picture_title": [
+  "Your photo",
+  "ඔයාගේ photo එක"
+ ],
+ "picture": [
+  "Put a photo behind the keys",
+  "Keyboard එකට photo එකක් දාන්න"
+ ],
+ "picture_change": [
+  "Change the photo",
+  "Photo එක මාරු කරන්න"
+ ],
+ "picture_opacity": [
+  "Photo strength",
+  "Photo එකේ තද ගතිය"
+ ],
+ "key_opacity": [
+  "Key strength",
+  "අකුරු කොටුවල තද ගතිය"
+ ],
+ "picture_remove": [
+  "Remove the photo",
+  "Photo එක අයින් කරන්න"
+ ],
+ "picture_working": [
+  "Adding the photo…",
+  "Photo එක දානවා…"
+ ],
+ "picture_failed": [
+  "That photo could not be used. Choose another one.",
+  "ඒ photo එක ගන්න බැරි වුණා. වෙන එකක් තෝරන්න."
+ ],
+ "languages": [
+  "App language",
+  "App එකේ භාෂාව"
+ ],
+ "extra_row": [
+  "Row above the letters",
+  "අකුරුවලට උඩින් පේළියක්"
+ ],
+ "row_none": [
+  "None",
+  "එපා"
+ ],
+ "row_numbers": [
+  "Numbers",
+  "ඉලක්කම්"
+ ],
+ "row_emoji": [
+  "Emoji",
+  "Emoji"
+ ],
+ "row_both": [
+  "Both",
+  "දෙකම"
+ ],
+ "sinhala_font": [
+  "Sinhala letters on the keyboard",
+  "Keyboard එකේ සිංහල අකුරු"
+ ],
+ "font_phone": [
+  "Phone's own (Unicode)",
+  "ෆෝන් එකේ එක (Unicode)"
+ ],
+ "font_note": [
+  "This changes the keyboard only. The text you send is always Unicode, so everyone can read it.",
+  "මේකෙන් මාරු වෙන්නේ keyboard එකේ පෙනුම විතරයි. ඔයා යවන අකුරු හැම වෙලේම Unicode, ඒ නිසා ඕනම කෙනෙක්ට කියවන්න පුළුවන්."
+ ],
+ "typing": [
+  "Typing",
+  "Type කරන එක"
+ ],
+ "suggest": [
+  "Word suggestions",
+  "වචන suggestions"
+ ],
+ "suggest_note": [
+  "Shows words above the keys while you type",
+  "Type කරද්දී උඩින් වචන පෙන්නනවා"
+ ],
+ "spelling": [
+  "Spelling help",
+  "අකුරු වැරදි හදන එක"
+ ],
+ "spelling_note": [
+  "Suggests the right word when a letter is wrong",
+  "අකුරක් වැරදුණොත් හරි වචනය පෙන්නනවා"
+ ],
+ "learn": [
+  "Learn my words",
+  "මගේ වචන මතක තියාගන්න"
+ ],
+ "learn_note": [
+  "Saves words you type twice, on this phone only",
+  "දෙපාරක් type කරපු වචන මේ ෆෝන් එකේ විතරක් save කරනවා"
+ ],
+ "words": [
+  "My words",
+  "මගේ වචන"
+ ],
+ "words_note": [
+  "Words the keyboard learned from you. They stay on this phone.",
+  "Keyboard එක ඔයාගෙන් ඉගෙනගත්ත වචන. මේවා මේ ෆෝන් එකේ විතරයි තියෙන්නේ."
+ ],
+ "words_empty": [
+  "No words yet. Turn on “Learn my words” in Settings.",
+  "තාම වචන නැහැ. Settings එකේ “මගේ වචන මතක තියාගන්න” එක on කරන්න."
+ ],
+ "words_clear_ask": [
+  "Delete all learned words?",
+  "ඉගෙනගත්ත වචන ඔක්කොම මකන්නද?"
+ ],
+ "backup": [
+  "Back up",
+  "Backup එකක් ගන්න"
+ ],
+ "backup_note": [
+  "Saves your words and shortcuts to a file",
+  "වචන සහ shortcuts file එකකට save කරනවා"
+ ],
+ "restore": [
+  "Restore",
+  "Backup එක ආපහු දාගන්න"
+ ],
+ "restore_note": [
+  "Adds the words from a backup file",
+  "Backup file එකේ වචන එකතු කරනවා"
+ ],
+ "backup_done": [
+  "Backup saved.",
+  "Backup එක save වුණා."
+ ],
+ "backup_failed": [
+  "That file did not work.",
+  "ඒ file එක වැඩ කළේ නැහැ."
+ ],
+ "restore_done": [
+  "Words restored.",
+  "වචන ආපහු දැම්මා."
+ ],
+ "use_shortcuts": [
+  "Shortcuts",
+  "Shortcuts"
+ ],
+ "use_shortcuts_note": [
+  "GM and a space becomes Good morning",
+  "GM ගහලා space එක එබුවම Good morning වැටෙනවා"
+ ],
+ "shortcuts": [
+  "My shortcuts",
+  "මගේ shortcuts"
+ ],
+ "shortcuts_note": [
+  "Type the short form and press space. Backspace brings back what you typed.",
+  "කෙටි අකුරු ගහලා space එක ඔබන්න. ඕන නැත්නම් මකන button එක එක පාරක් ඔබන්න."
+ ],
+ "shortcuts_empty": [
+  "No shortcuts.",
+  "Shortcuts නැහැ."
+ ],
+ "shortcut_add": [
+  "Add a shortcut",
+  "Shortcut එකක් දාන්න"
+ ],
+ "shortcut_short": [
+  "Short form, like GM",
+  "කෙටි අකුරු, උදා: GM"
+ ],
+ "shortcut_full": [
+  "Full text",
+  "සම්පූර්ණ වාක්‍යය"
+ ],
+ "shortcut_wrong": [
+  "Use English letters only for the short form, and write the full text.",
+  "කෙටි එකට ඉංග්‍රීසි අකුරු විතරක් දාන්න. සම්පූර්ණ එකත් ලියන්න."
+ ],
+ "save": [
+  "Save",
+  "Save කරන්න"
+ ],
+ "cancel": [
+  "Cancel",
+  "එපා"
+ ],
+ "close": [
+  "Close",
+  "වහන්න"
+ ],
+ "double_space": [
+  "Double space for a full stop",
+  "Space දෙපාරක් එබුවම තිත"
+ ],
+ "double_space_note": [
+  "Tap the space bar twice after a word",
+  "වචනෙකට පස්සේ space bar එක ඉක්මනට දෙපාරක් ඔබන්න"
+ ],
+ "space_cursor": [
+  "Slide on space to move",
+  "Space bar එකෙන් එහා මෙහා යන්න"
+ ],
+ "space_cursor_note": [
+  "Hold the space bar and slide to move the cursor",
+  "Space bar එක ඔබාගෙන ඇඟිල්ල එහා මෙහා කරන්න"
+ ],
+ "gestures": [
+  "Gestures",
+  "ඇඟිල්ලෙන් අදින වැඩ"
+ ],
+ "gestures_note": [
+  "Swipe up on a letter for its capital, left from delete to remove a word, down to hide the keyboard",
+  "අකුරක් උඩට අදිද්දී capital අකුර, මකන button එකෙන් වමට අදිද්දී වචනය මැකෙනවා, පහළට අදිද්දී keyboard එක වැහෙනවා"
+ ],
+ "key_press": [
+  "When you press a key",
+  "අකුරක් ඔබද්දී"
+ ],
+ "vibrate": [
+  "Vibration",
+  "Vibration"
+ ],
+ "sound": [
+  "Sound",
+  "Sound"
+ ],
+ "popup": [
+  "Letter pop-up",
+  "අකුර ලොකුවට පෙන්නන්න"
+ ],
+ "popup_note": [
+  "Shows the letter above your finger",
+  "ඔබපු අකුර ඇඟිල්ලට උඩින් පේනවා"
+ ],
+ "seasonal": [
+  "Seasonal effects",
+  "කාලෙට ගැළපෙන effects"
+ ],
+ "seasonal_note": [
+  "Avurudu, Vesak and Christmas shapes when the keyboard opens",
+  "අවුරුදු, වෙසක්, නත්තල් කාලෙට keyboard එක අරිද්දී පොඩි animation එකක්"
+ ],
+ "about": [
+  "About",
+  "App එක ගැන"
+ ],
+ "version": [
+  "Version",
+  "Version"
+ ],
+ "privacy_title": [
+  "Privacy",
+  "පෞද්ගලිකත්වය"
+ ],
+ "privacy": [
+  "This app does not send what you type anywhere. It has no ads, no accounts and no code that uses the internet. Your words, shortcuts, copied texts and photo stay on this iPhone.",
+  "ඔයා type කරන දේවල් මේ app එකෙන් පිටට යවන්නේ නැහැ. Ads නැහැ, accounts නැහැ, internet පාවිච්චි කරන code එකක් නැහැ. ඔයාගේ වචන, shortcuts, copy කරපු දේවල් සහ photo එක මේ iPhone එකේම තියෙනවා."
+ ],
+ "source_code": [
+  "Source code",
+  "Source code එක"
+ ],
+ "source_note": [
+  "Open source, GNU GPL version 3",
+  "Open source, GNU GPL version 3"
+ ],
+ "licences": [
+  "Font licences",
+  "Font licences"
+ ],
+ "examples_title": [
+  "Examples",
+  "උදාහරණ"
+ ],
+ "vowels": [
+  "Vowels",
+  "ස්වර"
+ ],
+ "consonants": [
+  "Consonants",
+  "ව්‍යඤ්ජන"
+ ],
+ "marks": [
+  "Other",
+  "වෙනත්"
+ ],
+ "switch_language": [
+  "Switch between Sinhala and English",
+  "සිංහල සහ ඉංග්‍රීසි මාරු කරන්න"
+ ],
+ "clipboard": [
+  "Clipboard",
+  "Clipboard"
+ ],
+ "clipboard_note": [
+  "Keeps the last 20 texts. iOS shows a copied text here only after you open this list.",
+  "අන්තිම දේවල් 20ක් තියාගන්නවා. iOS නිසා, copy කරපු දෙයක් එකතු වෙන්නේ මේ ලැයිස්තුව ඇරියම විතරයි."
+ ],
+ "back_to_keys": [
+  "Back to the keys",
+  "Keyboard එකට යන්න"
+ ],
+ "delete": [
+  "Delete",
+  "මකන්න"
+ ],
+ "clear_all": [
+  "Delete all",
+  "ඔක්කොම මකන්න"
+ ],
+ "clipboard_empty": [
+  "Nothing yet. Copy a text, then open this list.",
+  "තාම මුකුත් නැහැ. මොකක් හරි copy කරලා මේ ලැයිස්තුව අරින්න."
+ ],
+ "tools": [
+  "Tools",
+  "Tools"
+ ],
+ "arrange": [
+  "Keyboard position",
+  "Keyboard එක තියෙන විදිය"
+ ],
+ "arrange_upright": [
+  "Position, phone upright",
+  "Keyboard එක තියෙන විදිය: ෆෝන් එක කෙළින්"
+ ],
+ "arrange_lying": [
+  "Position, phone sideways",
+  "Keyboard එක තියෙන විදිය: ෆෝන් එක හරහට"
+ ],
+ "arrange_full": [
+  "Full width",
+  "සම්පූර්ණ"
+ ],
+ "arrange_left": [
+  "Left",
+  "වම"
+ ],
+ "arrange_middle": [
+  "Middle",
+  "මැද"
+ ],
+ "arrange_right": [
+  "Right",
+  "දකුණ"
+ ],
+ "arrange_split": [
+  "Split",
+  "දෙකට"
+ ],
+ "gestures_short": [
+  "Gestures",
+  "Gestures"
+ ],
+ "words_short": [
+  "My words",
+  "වචන"
+ ],
+ "emoji": [
+  "Emoji",
+  "Emoji"
+ ],
+ "emoji_groups": [
+  "Used last,Faces and people,Animals and nature,Food,Travel,Activities,Things,Symbols,Flags",
+  "අන්තිමට ගත්ත,මූණු සහ මිනිස්සු,සත්තු සහ ගස්,කෑම,ගමන්,ක්‍රීඩා,දේවල්,සලකුණු,කොඩි"
+ ],
+ "emoji_none": [
+  "The emojis you use will show here",
+  "ඔයා ගන්න emoji මෙතන පෙන්නනවා"
+ ],
+ "setup_open": [
+  "Open Settings",
+  "Settings එක අරින්න"
+ ],
+ "setup_choose": [
+  "Tap the box below, then hold the globe key 🌐 and choose Singlish Keyboard.",
+  "පහළ කොටුව ඔබලා, 🌐 key එක ඔබාගෙන ඉඳලා Singlish Keyboard එක තෝරන්න."
+ ],
+ "setup_done": [
+  "Done",
+  "හරි"
+ ],
+ "full_title": [
+  "Allow Full Access",
+  "Allow Full Access"
+ ],
+ "full_note": [
+  "Not needed for typing. iOS asks for it before a keyboard may use vibration and the clipboard, and share your learned words with this app. This keyboard never sends anything anywhere.",
+  "Type කරන්න මේක ඕන නැහැ. Vibration, clipboard, සහ ඉගෙනගත්ත වචන මේ app එකේ පෙන්නන්න විතරයි iOS එක මේක ඉල්ලන්නේ. මේ keyboard එකෙන් කිසිම දෙයක් පිටට යවන්නේ නැහැ."
+ ],
+ "needs_full": [
+  "Needs Allow Full Access in the iPhone's Settings",
+  "iPhone එකේ Settings වල Allow Full Access on කරන්න ඕන"
+ ],
+ "sound_note": [
+  "Follows the Keyboard Feedback setting of the iPhone",
+  "iPhone එකේ Keyboard Feedback setting එක අනුව වැඩ කරනවා"
+ ],
+ "in_app": [
+  "Open the Singlish Keyboard app to change shortcuts, back up words or choose a photo.",
+  "Shortcuts වෙනස් කරන්න, වචන backup කරන්න, photo එකක් දාන්න Singlish Keyboard app එක අරින්න."
+ ],
+ "next_keyboard": [
+  "Next keyboard",
+  "ඊළඟ keyboard එක"
+ ],
+ "shift": [
+  "Shift",
+  "Shift"
+ ],
+ "enter": [
+  "Return",
+  "Return"
+ ],
+ "space": [
+  "Space",
+  "Space"
+ ],
+ "symbols": [
+  "Numbers and symbols",
+  "ඉලක්කම් සහ සලකුණු"
+ ],
+ "letters": [
+  "Letters",
+  "අකුරු"
+ ],
+ "words_app_empty": [
+  "No words here. Turn on “Learn my words”. Without Allow Full Access the words are only inside the keyboard: Tools, My words.",
+  "මෙතන වචන නැහැ. “මගේ වචන මතක තියාගන්න” එක on කරන්න. Allow Full Access නැත්නම් වචන පේන්නේ keyboard එක ඇතුළේ විතරයි: Tools, වචන."
+ ]
+}
