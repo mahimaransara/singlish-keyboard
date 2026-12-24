@@ -22,9 +22,11 @@ xcrun simctl install "$device" /tmp/build/Build/Products/Debug-iphonesimulator/S
 xcrun simctl spawn "$device" defaults write -g AppleKeyboards -array lk.singlish.keyboard.keys "en_US@sw=QWERTY;hw=Automatic"
 xcrun simctl spawn "$device" defaults write -g AppleKeyboardsExpanded -int 1
 xcrun simctl spawn "$device" defaults write com.apple.keyboard.preferences DidShowContinuousPathIntroduction -bool true
+# Without moving pictures the slow simulators of the build machines keep up.
+xcrun simctl spawn "$device" defaults write com.apple.Accessibility ReduceMotionEnabled -bool true
 say testing
-xcodebuild test-without-building "${common[@]}" -parallel-testing-enabled NO -test-timeouts-enabled YES -maximum-test-execution-time-allowance 420 > /tmp/test.log 2>&1 && ok=0 || ok=1
+xcodebuild test-without-building "${common[@]}" -parallel-testing-enabled NO -test-timeouts-enabled YES -maximum-test-execution-time-allowance 900 > /tmp/test.log 2>&1 && ok=0 || ok=1
 grep -E "error:|Test Case .*(passed|failed)|Executed|crash" /tmp/test.log | head -80
-cp ~/Library/Logs/DiagnosticReports/*.ips /tmp/shots/ 2>/dev/null || true
+cp ~/Library/Logs/DiagnosticReports/{Keys,SinglishKeyboard}*.ips /tmp/shots/ 2>/dev/null || true
 say done
 exit $ok

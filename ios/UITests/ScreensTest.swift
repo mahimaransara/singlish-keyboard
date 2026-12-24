@@ -49,8 +49,17 @@ final class ScreensTest: XCTestCase {
         field.tap()
         Thread.sleep(forTimeInterval: 3)
         shot("10-keyboard")
+        // The phone opens the keyboard used last; the globe key goes to the next one.
+        let ours = key("සිංහල සහ ඉංග්‍රීසි මාරු කරන්න")
+        for _ in 0..<3 where !ours.waitForExistence(timeout: 5) {
+            let globe = app.buttons["Next keyboard"].firstMatch
+            guard globe.exists else { break }
+            globe.tap()
+            Thread.sleep(forTimeInterval: 3)
+        }
+        shot("10-keyboard-ours")
         try? app.debugDescription.write(toFile: "/tmp/shots/tree.txt", atomically: true, encoding: .utf8)
-        XCTAssertTrue(key("සිංහල සහ ඉංග්‍රීසි මාරු කරන්න").waitForExistence(timeout: 5), "our keyboard is not the one on the screen")
+        guard ours.exists else { return XCTFail("our keyboard is not the one on the screen") }
         func type(_ s: String) { for c in s { key(c == " " ? "Space" : String(c)).tap() } }
         type("mama")
         shot("11-suggestions")

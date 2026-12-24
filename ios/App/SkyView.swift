@@ -46,7 +46,7 @@ struct SkyView: View {
 
             // Rises into place in the first seconds, slowing down at the end.
             let rise = CGFloat(1 - pow(1 - min(t / 2.2, 1), 3))
-            let high = h * (part == .morning ? 0.52 : part == .evening ? 0.55 : 0.2)
+            let high = h * (part == .morning ? 0.52 : part == .evening ? 0.55 : h > w ? 0.34 : 0.2) // below the words on a full page
             let from = h * (part == .evening ? 0.36 : 0.8)
             let r = min(w, h) * 0.11, x = w * 0.76, y = from + (high - from) * rise
             let glow = r * 4 * (1 + 0.05 * CGFloat(sin(t * 1.3)))
@@ -107,8 +107,9 @@ struct SkyView: View {
             let x: CGFloat = along.truncatingRemainder(dividingBy: span) - size * 3
             let y = h * (0.12 + 0.1 * CGFloat((i * 2) % 4))
             // One shape per cloud, drawn in its own layer, so the parts do not show where they overlap.
-            g.drawLayer { layer in
-                layer.opacity = part == .night ? 0.09 : part == .evening ? 0.18 : 0.51
+            var pale = g
+            pale.opacity = part == .night ? 0.09 : part == .evening ? 0.18 : 0.51
+            pale.drawLayer { layer in
                 let white = GraphicsContext.Shading.color(.white)
                 layer.fill(circle(x, y, size * 0.6), with: white)
                 layer.fill(circle(x + size * 0.8, y - size * 0.3, size * 0.75), with: white)

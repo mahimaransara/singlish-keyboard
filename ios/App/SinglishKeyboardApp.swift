@@ -125,7 +125,7 @@ struct Home: View {
     private func tile<Next: View>(_ icon: String, _ key: String, _ next: Next) -> some View {
         NavigationLink(destination: next) {
             VStack(alignment: .leading, spacing: 4) {
-                Image(systemName: icon).font(.title2).foregroundColor(.accentColor).padding(.bottom, 6)
+                Image(systemName: icon).font(.title2).frame(height: 24).foregroundColor(.accentColor).padding(.bottom, 6)
                 Text(tr(key)).font(.headline)
                 Text(tr(key + "_note")).font(.footnote).foregroundColor(Color("Faint"))
                 Spacer(minLength: 0)
