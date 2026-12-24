@@ -105,8 +105,8 @@ final class KeyboardView: UIView {
         let rowHeight = (bodyHeight - 2 * Self.padding) / CGFloat(rows.count)
         let gap: CGFloat = arrange == .split ? width * (lying ? 0.3 : 0.14) : 0
         // Gathered keys are as wide as on a phone held upright, or a bit narrower than the screen.
-        let span = arrange == .full || arrange == .split ? width : min(width * 0.82, 400)
-        let left = arrange == .right ? width - span : arrange == .middle ? (width - span) / 2 : 0
+        let span: CGFloat = arrange == .full || arrange == .split ? width : min(width * 0.82, 400)
+        let left: CGFloat = arrange == .right ? width - span : arrange == .middle ? (width - span) / 2 : 0
         let unit = (span - gap) / 10
         let gapX = min(2.5, unit * 0.08), gapY: CGFloat = 4
         textScale = min(1, max(0.75, unit / 31))
@@ -119,10 +119,12 @@ final class KeyboardView: UIView {
                              CGRect(x: from + gapX, y: top + gapY, width: to - from - 2 * gapX, height: rowHeight - 2 * gapY)))
         }
         for (r, keys) in rows.enumerated() {
-            var x = left + (span - gap - CGFloat(keys.map(\.weight).reduce(0, +)) * unit) / 2
+            var weights: CGFloat = 0
+            for key in keys { weights += CGFloat(key.weight) }
+            var x: CGFloat = left + (span - gap - weights * unit) / 2
             let middle = left + 5 * unit
             for (i, key) in keys.enumerated() {
-                let right = x + CGFloat(key.weight) * unit
+                let right: CGFloat = x + CGFloat(key.weight) * unit
                 let first = i == 0, last = i == keys.count - 1
                 if gap == 0 {
                     add(key, r, x, right, first, last)
@@ -130,7 +132,7 @@ final class KeyboardView: UIView {
                     add(key, r, x, middle, first, false)
                     add(key, r, middle + gap, right + gap, false, last)
                 } else {
-                    let move = (x + right) / 2 > middle + 1 ? gap : 0
+                    let move: CGFloat = (x + right) / 2 > middle + 1 ? gap : 0
                     add(key, r, x + move, right + move, first, last)
                 }
                 x = right
@@ -209,7 +211,8 @@ final class KeyboardView: UIView {
     private func draw(_ box: Box, _ g: CGContext) {
         let key = box.key, face = box.face
         let pressed = down === box, enter = key.code == .enter
-        var color = pressed ? palette.pressed : enter ? palette.accent : key.code == .text || key.code == .space ? palette.key : palette.special
+        var color = palette.special
+        if pressed { color = palette.pressed } else if enter { color = palette.accent } else if key.code == .text || key.code == .space { color = palette.key }
         if seeThrough, !enter {
             // On a photo every key gets a solid colour first, so letters stay readable on bright pictures.
             let solid = Palette.blend(palette.back, color | 0xFF00_0000, Double(color >> 24) / 255)

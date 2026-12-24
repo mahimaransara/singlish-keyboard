@@ -57,8 +57,9 @@ final class SeasonView: UIView {
             let start = Double(i * i * 7 % 23) / 22 * 0.45 // looks random, and is the same each time
             let p = (t - start) / 0.55
             guard (0...1).contains(p) else { continue }
-            let x = bounds.width * (CGFloat(i) + 0.5) / CGFloat(Self.count) + CGFloat(sin(p * 6 + Double(i))) * 10
-            let y = -16 + (bounds.height + 32) * CGFloat(p)
+            let sway = CGFloat(sin(p * 6 + Double(i))) * 10
+            let x: CGFloat = bounds.width * (CGFloat(i) + 0.5) / CGFloat(Self.count) + sway
+            let y: CGFloat = -16 + (bounds.height + 32) * CGFloat(p)
             let r = CGFloat(3 + i % 3)
             switch season {
             case .christmas:

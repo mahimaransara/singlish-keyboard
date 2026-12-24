@@ -75,7 +75,10 @@ struct SkyView: View {
             var p = Path()
             p.move(to: CGPoint(x: 0, y: h))
             for x in stride(from: 0, through: w + 8, by: 8) {
-                p.addLine(to: CGPoint(x: x, y: base + wave * sin(x / w * (4 + i * 1.7) + i * 2.1) + wave * 0.4 * sin(x / w * 11 + i)))
+                let at: CGFloat = x / w
+                let big: CGFloat = sin(at * (4 + i * 1.7) + i * 2.1)
+                let small: CGFloat = sin(at * 11 + i)
+                p.addLine(to: CGPoint(x: x, y: base + wave * big + wave * 0.4 * small))
             }
             p.addLine(to: CGPoint(x: w + 8, y: h))
             p.closeSubpath()
@@ -100,7 +103,8 @@ struct SkyView: View {
 
         private func cloud(_ g: inout GraphicsContext, _ i: Int) {
             let n = CGFloat(i), size = 26 + 8 * CGFloat(i % 3), span = w + size * 6
-            let x = (w * (0.1 + 0.31 * n) + CGFloat(t) * (5 + 2 * n)).truncatingRemainder(dividingBy: span) - size * 3
+            let along: CGFloat = w * (0.1 + 0.31 * n) + CGFloat(t) * (5 + 2 * n)
+            let x: CGFloat = along.truncatingRemainder(dividingBy: span) - size * 3
             let y = h * (0.12 + 0.1 * CGFloat((i * 2) % 4))
             // One shape per cloud, drawn in its own layer, so the parts do not show where they overlap.
             g.drawLayer { layer in
@@ -115,9 +119,12 @@ struct SkyView: View {
 
         private func bird(_ g: inout GraphicsContext, _ i: Int) {
             let n = CGFloat(i)
-            let x = (w * 0.2 + CGFloat(t) * 22 - CGFloat(i % 3) * 20 + n * 9 + w * 1.5).truncatingRemainder(dividingBy: w * 1.5) - w * 0.2
-            let y = h * 0.34 + CGFloat(i * 13 % 37) + 5 * CGFloat(sin(t + Double(i)))
-            let wing = 6 + CGFloat(i % 2) * 2, flap = wing * 0.7 * CGFloat(sin(t * 7 + Double(i) * 1.3))
+            let along: CGFloat = w * 1.7 + CGFloat(t) * 22 - CGFloat(i % 3) * 20 + n * 9
+            let x: CGFloat = along.truncatingRemainder(dividingBy: w * 1.5) - w * 0.2
+            let bob = CGFloat(sin(t + Double(i))), beat = CGFloat(sin(t * 7 + Double(i) * 1.3))
+            let y: CGFloat = h * 0.34 + CGFloat(i * 13 % 37) + 5 * bob
+            let wing: CGFloat = 6 + CGFloat(i % 2) * 2
+            let flap: CGFloat = wing * 0.7 * beat
             var p = Path()
             p.move(to: CGPoint(x: x - wing, y: y - flap))
             p.addQuadCurve(to: CGPoint(x: x, y: y), control: CGPoint(x: x - wing * 0.4, y: y - flap * 0.5 - 2))
@@ -134,8 +141,9 @@ struct SkyView: View {
             g.stroke(trunk, with: ink, style: StrokeStyle(lineWidth: tall * 0.032, lineCap: .round))
             for i in 0..<8 {
                 // Four leaves on each side, from hanging to nearly upright.
-                let up = 0.42 * CGFloat(i / 2) - 0.12 + 0.04 * CGFloat(sin(t * 1.4 + Double(i)))
-                let a = i % 2 == 0 ? -up : -.pi + up
+                let stir = CGFloat(sin(t * 1.4 + Double(i)))
+                let up: CGFloat = 0.42 * CGFloat(i / 2) - 0.12 + 0.04 * stir
+                let a: CGFloat = i % 2 == 0 ? -up : up - CGFloat.pi
                 let reach = tall * 0.36
                 let end = CGPoint(x: top.x + reach * cos(a), y: top.y + reach * sin(a) * 0.55 + reach * 0.42)
                 let mid = CGPoint(x: top.x + reach * 0.55 * cos(a), y: top.y + reach * 0.8 * sin(a))
@@ -150,8 +158,9 @@ struct SkyView: View {
         private func fireflies(_ g: inout GraphicsContext) {
             for i in 0..<9 {
                 let n = Double(i)
-                let x = w * CGFloat((i * 29 + 11) % 100) / 100 + 14 * CGFloat(sin(t * 0.6 + n * 2))
-                let y = h * (0.78 + 0.02 * CGFloat(i % 8)) + 8 * CGFloat(cos(t * 0.8 + n))
+                let dx = CGFloat(sin(t * 0.6 + n * 2)), dy = CGFloat(cos(t * 0.8 + n))
+                let x: CGFloat = w * CGFloat((i * 29 + 11) % 100) / 100 + 14 * dx
+                let y: CGFloat = h * (0.78 + 0.02 * CGFloat(i % 8)) + 8 * dy
                 g.fill(circle(x, y, 1.8), with: .color(paint(0xFFE27A, 0.43 + 0.43 * sin(t * 1.8 + n * 1.7))))
             }
         }

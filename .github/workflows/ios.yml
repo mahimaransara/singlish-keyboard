@@ -13,7 +13,7 @@ jobs:
     timeout-minutes: 40
     env: { GH_TOKEN: "${{ github.token }}" }
     steps:
-      - uses: actions/checkout@v4
+      - uses: actions/checkout@v5
       - run: brew install xcodegen
       - name: Build and test in the simulator
         run: ios/tools/test.sh
@@ -29,7 +29,7 @@ jobs:
     timeout-minutes: 30
     env: { GH_TOKEN: "${{ github.token }}" }
     steps:
-      - uses: actions/checkout@v4
+      - uses: actions/checkout@v5
       - run: brew install xcodegen
       - name: Build for iPhone
         run: ios/tools/ipa.sh

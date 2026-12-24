@@ -47,7 +47,7 @@ struct Heading: View {
 }
 
 /// A page with a title that scrolls.
-struct Page<Content: View>: View {
+struct PageView<Content: View>: View {
     let title: String
     @ViewBuilder let content: Content
     var body: some View {

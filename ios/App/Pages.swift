@@ -49,7 +49,7 @@ struct Themes: View {
 
     var body: some View {
         VStack(spacing: 0) {
-            Page(title: "themes") {
+            PageView(title: "themes") {
                 ForEach(Theme.Group.allCases, id: \.self) { group in
                     Heading("theme_\(group.rawValue)_group")
                     LazyVGrid(columns: Array(repeating: GridItem(.flexible(), spacing: 10), count: 3), spacing: 10) {
@@ -141,7 +141,7 @@ struct SettingsPage: View {
     var body: some View {
         let p = model.prefs
         let places = Arrange.allCases.map { tr("arrange_" + $0.rawValue) }
-        Page(title: "settings") {
+        PageView(title: "settings") {
             Group {
                 Heading("languages")
                 Card { Choice(names: ["English", "සිංහල"], chosen: p.language == "si" ? 1 : 0) { i in model.change { $0.language = i == 1 ? "si" : "en" } } }
@@ -212,7 +212,7 @@ struct ShortcutsPage: View {
     }
 
     var body: some View {
-        Page(title: "shortcuts") {
+        PageView(title: "shortcuts") {
             Text(tr("shortcuts_note")).font(.footnote).foregroundColor(Color("Faint")).padding(.vertical, 10)
             BigButton("shortcut_add") { edit(nil) }
             Card {
@@ -283,7 +283,7 @@ struct WordsPage: View {
 
     var body: some View {
         let words = model.words.saved()
-        Page(title: "words") {
+        PageView(title: "words") {
             Text(tr("words_note")).font(.footnote).foregroundColor(Color("Faint")).padding(.vertical, 10)
             Card {
                 Button { saving = true } label: { Line(title: tr("backup"), note: tr("backup_note"), icon: "square.and.arrow.up") }
@@ -349,7 +349,7 @@ struct Guide: View {
 
     var body: some View {
         let e = Preview.engine
-        Page(title: "guide") {
+        PageView(title: "guide") {
             table("examples_title", ["mama", "ammaa", "gedhara", "sixhala", "laxkaava"].map { (e.convert($0), $0) })
             table("vowels", lines(e.vowelList.map { ($0.value.letter, $0.key) }))
             table("consonants", lines(e.consonantList.map { ($0.value, $0.key + "a") }))
@@ -362,7 +362,7 @@ struct AboutPage: View {
     @State private var licence: (name: String, text: String)?
 
     var body: some View {
-        Page(title: "about") {
+        PageView(title: "about") {
             Card {
                 Text(About.name).font(.title3.bold()).padding(.horizontal, 16).padding(.top, 10)
                 Text("\(tr("version")) \(About.version)").font(.footnote).foregroundColor(Color("Faint")).padding(.horizontal, 16)

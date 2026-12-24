@@ -472,13 +472,14 @@ final class Panel: UIView, UIInputViewAudioFeedback {
     private static func picture(of a: Arrange) -> UIImage {
         let (w, h): (CGFloat, CGFloat) = (34, 24)
         return UIGraphicsImageRenderer(size: CGSize(width: w, height: h)).image { _ in
-            let gap = a == .split ? w * 0.28 : 0
-            let span = a == .full || a == .split ? w : w * 0.58
-            let start = a == .right ? w - span : a == .middle ? (w - span) / 2 : 0
+            let gap: CGFloat = a == .split ? w * 0.28 : 0
+            let span: CGFloat = a == .full || a == .split ? w : w * 0.58
+            let start: CGFloat = a == .right ? w - span : a == .middle ? (w - span) / 2 : 0
             let cell = (span - gap) / 6
             for y in 0..<3 {
                 for x in 0..<6 {
-                    let r = CGRect(x: start + CGFloat(x) * cell + (x >= 3 ? gap : 0) + 0.6, y: CGFloat(y) * h / 3 + 1, width: cell - 1.2, height: h / 3 - 2)
+                    let left: CGFloat = start + CGFloat(x) * cell + (x >= 3 ? gap : 0)
+                    let r = CGRect(x: left + 0.6, y: CGFloat(y) * h / 3 + 1, width: cell - 1.2, height: h / 3 - 2)
                     UIBezierPath(roundedRect: r, cornerRadius: 1).fill()
                 }
             }
