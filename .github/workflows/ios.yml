@@ -9,12 +9,12 @@ concurrency: { group: "ios-${{ github.ref }}", cancel-in-progress: true }
 
 jobs:
   test:
-    runs-on: macos-26
+    runs-on: macos-26-intel # Apple-silicon runners were out of capacity
     timeout-minutes: 40
     env: { GH_TOKEN: "${{ github.token }}" }
     steps:
       - uses: actions/checkout@v5
-      - run: brew install xcodegen
+      - run: ios/tools/xcodegen.sh
       - name: Build and test in the simulator
         run: ios/tools/test.sh
       - name: Keep the pictures
@@ -25,12 +25,12 @@ jobs:
           ios/tools/keep.sh /tmp/ios-test.tgz
 
   ipa:
-    runs-on: macos-26
+    runs-on: macos-26-intel # Apple-silicon runners were out of capacity
     timeout-minutes: 30
     env: { GH_TOKEN: "${{ github.token }}" }
     steps:
       - uses: actions/checkout@v5
-      - run: brew install xcodegen
+      - run: ios/tools/xcodegen.sh
       - name: Build for iPhone
         run: ios/tools/ipa.sh
       - name: Keep the build
