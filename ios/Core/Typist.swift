@@ -4,6 +4,7 @@ import Foundation
 protocol TextTarget: AnyObject {
     var before: String { get }
     /// Shows the word that is still being typed. An empty text removes it.
+    /// iOS puts the next inserted text in place of this word, even right after `unmark`.
     func mark(_ text: String)
     /// Keeps the marked word as it is.
     func unmark()
@@ -46,16 +47,14 @@ final class Typist {
 
     /// Writes text as it is, after the current word.
     func insert(_ text: String) {
-        finish()
-        expanded = nil
-        target?.insert(text)
+        let word = shown
+        forget()
+        target?.insert(word + text)
     }
 
     /// Puts another word, and a space, in place of the current one.
     func replace(_ text: String) {
-        target?.mark(text)
-        target?.unmark()
-        target?.insert(" ")
+        target?.insert(text + " ")
         forget()
     }
 
@@ -141,8 +140,7 @@ final class Typist {
     /// Keeps the current word as it is and starts a new one.
     func finish() {
         guard !typed.isEmpty else { return }
-        target?.unmark()
-        forget()
+        insert("")
     }
 
     func forget() {

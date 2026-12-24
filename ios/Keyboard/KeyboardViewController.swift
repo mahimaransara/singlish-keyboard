@@ -51,7 +51,8 @@ final class KeyboardViewController: UIInputViewController, KeyboardViewListener,
 
     override func viewWillDisappear(_ animated: Bool) {
         super.viewWillDisappear(animated)
-        typist.finish()
+        unmark() // the word stays; inserting is too late here
+        typist.forget()
         prefs.store.flush()
     }
 

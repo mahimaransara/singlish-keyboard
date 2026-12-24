@@ -75,6 +75,20 @@ final class ScreensTest: XCTestCase {
         key("මකන්න").tap()
         XCTAssertEqual(field.value as? String, "මම ගෙදර බ්ස්")
         shot("12-typed")
+        // Changing the language, choosing a suggestion and deleting a whole word keep the rest.
+        for _ in 0..<40 where !((field.value as? String) ?? "").hasPrefix("mama") { key("මකන්න").tap() }
+        type("mama")
+        ours.tap()
+        type("ok ")
+        ours.tap()
+        XCTAssertEqual(field.value as? String, "මමok ")
+        type("ma")
+        key("මකන්න").tap()
+        key("මකන්න").tap()
+        XCTAssertEqual(field.value as? String, "මමok ")
+        type("mama")
+        app.descendants(matching: .any).matching(NSPredicate(format: "label == %@", "මමත්")).firstMatch.tap()
+        XCTAssertEqual(field.value as? String, "මමok මමත් ")
         for (name, file) in [("Tools", "13-tools"), ("Emoji", "14-emoji"), ("Clipboard", "15-clipboard"), ("Settings", "16-settings")] {
             if name == "Tools" { type(" ") }
             key(name).tap()

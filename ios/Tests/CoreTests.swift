@@ -98,7 +98,7 @@ final class CoreTests: XCTestCase {
         var before: String { text + marked }
         func mark(_ t: String) { marked = t }
         func unmark() { text += marked; marked = "" }
-        func insert(_ t: String) { unmark(); text += t }
+        func insert(_ t: String) { marked = ""; text += t } // like iOS
         func deleteBackward() {
             if !marked.isEmpty { marked = "" } else if !text.isEmpty { text.unicodeScalars.removeLast() }
         }
