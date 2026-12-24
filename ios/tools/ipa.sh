@@ -11,6 +11,6 @@ app=/tmp/build-ipa/Build/Products/Release-iphoneos/SinglishKeyboard.app
 codesign -f -s - --entitlements Keyboard/Keys.entitlements "$app/PlugIns/Keys.appex"
 codesign -f -s - --entitlements App/App.entitlements "$app"
 rm -rf /tmp/pack && mkdir -p /tmp/pack/Payload && cp -R "$app" /tmp/pack/Payload/
-version=$(grep MARKETING_VERSION project.yml | cut -d'"' -f2)
+version=$(grep 'MARKETING_VERSION:' project.yml | cut -d'"' -f2)
 (cd /tmp/pack && zip -qry "/tmp/singlish-keyboard-ios-$version.ipa" Payload)
 du -sh "$app" "$app/PlugIns/Keys.appex" /tmp/*.ipa

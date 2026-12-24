@@ -5,28 +5,12 @@ on:
   workflow_dispatch:
 permissions:
   contents: write # keeps the trial build and its pictures on a draft release, which only the owner sees
-concurrency: { group: "ios-${{ github.ref }}", cancel-in-progress: true }
 
 jobs:
-  test:
-    runs-on: macos-26-intel # Apple-silicon runners were out of capacity
-    timeout-minutes: 40
-    env: { GH_TOKEN: "${{ github.token }}" }
-    steps:
-      - uses: actions/checkout@v5
-      - run: ios/tools/xcodegen.sh
-      - name: Build and test in the simulator
-        run: ios/tools/test.sh
-      - name: Keep the pictures
-        if: always()
-        run: |
-          mkdir -p /tmp/shots && cp /tmp/*.log /tmp/shots/ 2>/dev/null || true
-          tar czf /tmp/ios-test.tgz -C /tmp shots
-          ios/tools/keep.sh /tmp/ios-test.tgz
-
   ipa:
-    runs-on: macos-26-intel # Apple-silicon runners were out of capacity
+    runs-on: macos-26-intel # starts sooner than the Apple-silicon machines
     timeout-minutes: 30
+    concurrency: { group: "ios-ipa-${{ github.ref }}", cancel-in-progress: true }
     env: { GH_TOKEN: "${{ github.token }}" }
     steps:
       - uses: actions/checkout@v5
@@ -36,3 +20,23 @@ jobs:
       - name: Keep the build
         if: always()
         run: ios/tools/keep.sh /tmp/ipa.log /tmp/*.ipa
+
+  test:
+    # The simulator is much faster on Apple silicon, but those machines are not always free.
+    strategy: { fail-fast: false, matrix: { machine: [macos-26, macos-26-intel] } }
+    runs-on: ${{ matrix.machine }}
+    timeout-minutes: 45
+    concurrency: { group: "ios-test-${{ matrix.machine }}-${{ github.ref }}", cancel-in-progress: true }
+    env: { GH_TOKEN: "${{ github.token }}" }
+    steps:
+      - uses: actions/checkout@v5
+      - run: ios/tools/xcodegen.sh
+      - name: Build and test in the simulator
+        timeout-minutes: 35
+        run: ios/tools/test.sh
+      - name: Keep the pictures
+        if: always()
+        run: |
+          mkdir -p /tmp/shots && cp /tmp/*.log /tmp/shots/ 2>/dev/null || true
+          tar czf /tmp/ios-test-${{ matrix.machine }}.tgz -C /tmp shots
+          ios/tools/keep.sh /tmp/ios-test-${{ matrix.machine }}.tgz
