@@ -155,7 +155,7 @@ struct SettingsPage: View {
             Heading("sinhala_font")
             Card {
                 Choice(names: [tr("font_phone"), "යල්දෙවි", "අභය", "ගැමුණු"], chosen: pick(SinhalaFont.self, p.font),
-                       fonts: SinhalaFont.allCases.map { $0.font(18).map { Font($0) } }) { i in model.change { $0.font = SinhalaFont.allCases[i] } }
+                       fonts: SinhalaFont.allCases.map { $0.font(18).map { Font($0 as CTFont) } }) { i in model.change { $0.font = SinhalaFont.allCases[i] } }
                 Text(tr("font_note")).font(.footnote).foregroundColor(Color("Faint")).padding(.horizontal, 16).padding(.bottom, 8)
             }
             Heading("typing")
