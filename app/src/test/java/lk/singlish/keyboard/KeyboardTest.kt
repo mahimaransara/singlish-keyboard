@@ -482,6 +482,62 @@ class KeyboardTest {
         assertEquals(ShortcutsActivity.ADD, app.nextStartedActivity.action)
     }
 
+    private fun find(v: View, match: (View) -> Boolean): View? =
+        if (match(v)) v else (v as? ViewGroup)?.let { g -> (0 until g.childCount).firstNotNullOfOrNull { find(g.getChildAt(it), match) } }
+
+    @Test fun emojiBoard() {
+        val app = service.application
+        assert(Emojis.load(app).size == 8 && Emojis.load(app).all { it.size > 50 }) { Emojis.load(app).map { it.size }.toString() }
+        open()
+        fun tap(name: String) = find(panel) { it.contentDescription == name }!!.performClick()
+        fun board() = find(panel) { it is EmojiBoard } as EmojiBoard
+        fun pick(i: Int) = board().grid.let { it.performItemClick(null, i, i.toLong()) }
+        fun look(name: String) { lay(panel, 720); showNow(panel); shot(panel, "emoji-$name") }
+        type("mama")
+        panel.showSuggestions(emptyList())
+        tap("Emoji")
+        assertEquals(Sheet.EMOJI, panel.sheet)
+        look("faces")
+        pick(0)
+        assertEquals("මම😀", field.text.toString())
+        tap("Food")
+        look("food")
+        tap("Flags")
+        look("flags")
+        tap("Used last")
+        assertEquals("😀", (board().grid.adapter.getItem(0) as Emojis.Emoji).text)
+        // A long press offers skin tones, and picking one goes back to the group.
+        tap("Faces and people")
+        val hand = (0 until board().grid.adapter.count).first { (board().grid.adapter.getItem(it) as Emojis.Emoji).text == "👋" }
+        board().grid.onItemLongClickListener!!.onItemLongClick(board().grid, null, hand, 0)
+        assertEquals(6, board().grid.adapter.count)
+        look("tones")
+        pick(5)
+        assertEquals("මම😀👋🏿", field.text.toString())
+        assert(board().grid.adapter.count > 100)
+        assertEquals(listOf("👋🏿", "😀"), prefs.recentEmojis)
+        tap("Back to the keys".takeIf { n -> find(panel) { it.contentDescription == n } != null } ?: prefs.localized().getString(R.string.back_to_keys))
+        assertEquals(Sheet.NONE, panel.sheet)
+        type("mama")
+        assertEquals("මම😀👋🏿මම", field.text.toString())
+    }
+
+    @Test @Config(qualifiers = "w720dp-h360dp-land-xhdpi") fun emojiBoardLying() {
+        Emojis.load(service.application)
+        open()
+        panel.show(Sheet.EMOJI)
+        lay(panel, 1440)
+        showNow(panel)
+        shot(panel, "emoji-lying")
+    }
+
+    @Test @Config(qualifiers = "w320dp-h533dp-hdpi") fun barFitsOnANarrowPhone() {
+        open()
+        lay(panel, 480)
+        val settings = find(panel) { it.contentDescription == prefs.localized().getString(R.string.settings) }!!
+        assert(settings.right <= 480 && settings.width >= 36 * 1.5f) { "${settings.left}..${settings.right}" }
+    }
+
     @Test fun popupIsDrawn() {
         prefs.theme = Theme.LAGOON
         open()

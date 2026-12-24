@@ -27,6 +27,7 @@ class KeyboardService : InputMethodService(), KeyboardView.Listener, Panel.Actio
     // Settings read once per field, so typing never waits for them.
     private var suggest = false
     private var learn = false
+    private var remember = false // keep the emojis used last; not in private browsing
     private var spelling = false
     private var doubleSpace = false
     private var suggestedFor: String? = null
@@ -73,6 +74,7 @@ class KeyboardService : InputMethodService(), KeyboardView.Listener, Panel.Actio
         val open = !typist.plain && info.inputType and InputType.TYPE_TEXT_FLAG_NO_SUGGESTIONS == 0
         suggest = open && prefs.suggest
         spelling = prefs.spelling
+        remember = !typist.plain && info.imeOptions and NO_LEARNING == 0
         learn = open && prefs.learn && info.imeOptions and NO_LEARNING == 0
         if (suggest) Thread { words.warm() }.start()
         shortcuts = if (open && prefs.useShortcuts) prefs.shortcuts else emptyList()
@@ -208,6 +210,19 @@ class KeyboardService : InputMethodService(), KeyboardView.Listener, Panel.Actio
         typist.replace(text)
         if (shortcuts.none { it.full == text }) onWord(text)
         updateSuggestions()
+    }
+
+    override fun onEmoji(emoji: String) {
+        view?.feedback(Key(Code.TEXT, emoji))
+        typist.type(emoji)
+        if (remember) prefs.recentEmojis = (listOf(emoji) + prefs.recentEmojis).distinct().take(40)
+        updateSuggestions()
+    }
+
+    override fun onDelete() {
+        val key = Key(Code.DELETE)
+        view?.feedback(key)
+        onKey(key)
     }
 
     override fun onLongPress(key: Key): Boolean {

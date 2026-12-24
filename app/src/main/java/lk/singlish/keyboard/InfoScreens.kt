@@ -39,8 +39,8 @@ class AboutActivity : Screen() {
             card { add(text(getString(R.string.privacy)).apply { setPadding(px(16), px(10), px(16), px(10)) }) }
             heading(R.string.licences)
             card {
-                for ((name, file) in listOf("Yaldevi" to "yaldevi", "Abhaya Libre" to "abhayalibre", "Gemunu Libre" to "gemunulibre")) {
-                    link(name, "SIL Open Font License 1.1") {
+                for ((name, file) in listOf("Yaldevi" to "yaldevi", "Abhaya Libre" to "abhayalibre", "Gemunu Libre" to "gemunulibre", "Unicode emoji list" to "unicode")) {
+                    link(name, if (file == "unicode") "Unicode License 3.0" else "SIL Open Font License 1.1") {
                         val licence = assets.open("licences/$file.txt").use { it.readBytes().decodeToString() }
                         AlertDialog.Builder(this@AboutActivity).setTitle(name).setMessage(licence).setPositiveButton(R.string.close, null).show()
                     }

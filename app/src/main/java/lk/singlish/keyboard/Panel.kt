@@ -31,7 +31,7 @@ import android.widget.TextView
 import java.io.File
 
 /** What is shown instead of the keys. */
-enum class Sheet { NONE, CLIPBOARD, TOOLS, SHORTCUTS, GESTURES, WORDS }
+enum class Sheet { NONE, EMOJI, CLIPBOARD, TOOLS, SHORTCUTS, GESTURES, WORDS }
 
 /** The whole keyboard: a small bar on top, and below it the keys or one of the sheets. */
 @SuppressLint("ViewConstructor")
@@ -49,6 +49,8 @@ class Panel(
         fun onSettings()
         fun onPaste(text: String)
         fun onSuggestion(text: String)
+        fun onEmoji(emoji: String)
+        fun onDelete()
         fun onOpen(screen: Class<*>, action: String? = null)
 
         /** A setting changed inside the keyboard. */
@@ -85,6 +87,8 @@ class Panel(
 
     val keys = KeyboardView(context, palette, pictureFile != null, prefs.extraRow, prefs.arrange(), font, prefs.keyOpacity, hint)
     private val list = LinearLayout(context).apply { orientation = VERTICAL }
+    private val body = FrameLayout(context).apply { clipChildren = false }
+    private var board: EmojiBoard? = null // made when it is first opened
     private val scroll = ScrollView(context).apply { addView(list); visibility = View.GONE }
     private val message = label(13f, palette.faint).apply { gravity = Gravity.CENTER; maxLines = 2 }
     private val logo = label(12f, palette.onAccent).apply {
@@ -105,8 +109,9 @@ class Panel(
         background = RippleDrawable(ColorStateList.valueOf(palette.pressed), InsetDrawable(edge, (4 * dp).toInt(), (8 * dp).toInt(), (4 * dp).toInt(), (8 * dp).toInt()), null)
         setOnClickListener { actions?.onLanguage() }
     }
+    private val emoji = button(R.drawable.ic_emoji, R.string.emoji) { show(if (sheet == Sheet.EMOJI) Sheet.NONE else Sheet.EMOJI) }
     private val clipboard = button(R.drawable.ic_clipboard, R.string.clipboard) { show(if (sheet == Sheet.CLIPBOARD) Sheet.NONE else Sheet.CLIPBOARD) }
-    private val tools = button(R.drawable.ic_tools, R.string.tools) { show(if (sheet == Sheet.NONE || sheet == Sheet.CLIPBOARD) Sheet.TOOLS else Sheet.NONE) }
+    private val tools = button(R.drawable.ic_tools, R.string.tools) { show(if (sheet == Sheet.NONE || sheet == Sheet.CLIPBOARD || sheet == Sheet.EMOJI) Sheet.TOOLS else Sheet.NONE) }
     private val settings = button(R.drawable.ic_settings, R.string.settings) { actions?.onSettings() }
     private val voice = button(R.drawable.ic_mic, R.string.voice) { actions?.onVoice() }
     private val chips = List(3) {
@@ -132,21 +137,20 @@ class Panel(
         orientation = VERTICAL
         setWillNotDraw(false)
         clipChildren = false // the letter pop-up of the top row reaches over the bar
+        // Narrow phones get narrower buttons, so all five stay on the bar.
+        val wide = ((resources.configuration.screenWidthDp - 48 - 68) / 5).coerceIn(36, 48)
         val bar = LinearLayout(context).apply {
             gravity = Gravity.CENTER_VERTICAL
             addView(logo, size(48, 44))
             addView(language, size(68, 44))
-            addView(clipboard, size(48, 44))
-            addView(tools, size(48, 44))
+            for (button in listOf(emoji, clipboard, tools)) addView(button, size(wide, 44))
             for (chip in chips) addView(chip, LayoutParams(0, LayoutParams.MATCH_PARENT, 1f))
             addView(message, LayoutParams(0, LayoutParams.MATCH_PARENT, 1f))
-            addView(voice, size(48, 44))
-            addView(settings, size(48, 44))
+            for (button in listOf(voice, settings)) addView(button, size(wide, 44))
         }
         refreshBar()
         showLanguage(true)
         addView(bar, LayoutParams(LayoutParams.MATCH_PARENT, (44 * dp).toInt()))
-        val body = FrameLayout(context).apply { clipChildren = false }
         body.addView(keys)
         // Takes the height of the keys, so the keyboard does not jump when the list opens.
         body.addView(scroll, FrameLayout.LayoutParams(LayoutParams.MATCH_PARENT, keys.bodyHeight))
@@ -189,7 +193,7 @@ class Panel(
     private fun refreshBar() {
         val talking = !message.text.isNullOrEmpty()
         fun View.visible(on: Boolean) { visibility = if (on) View.VISIBLE else View.GONE }
-        for (v in listOf(language, tools)) v.visible(!suggesting && !talking)
+        for (v in listOf(language, emoji, tools)) v.visible(!suggesting && !talking)
         clipboard.visible(!suggesting && !talking && hasClipboard)
         message.visible(!suggesting)
         voice.visible(!suggesting && voiceVisible)
@@ -252,16 +256,20 @@ class Panel(
     fun show(next: Sheet) {
         sheet = next
         val open = next != Sheet.NONE
-        scroll.visibility = if (open) View.VISIBLE else View.GONE
+        val emojis = next == Sheet.EMOJI
+        board?.visibility = if (emojis) View.VISIBLE else View.GONE
+        scroll.visibility = if (open && !emojis) View.VISIBLE else View.GONE
         keys.visibility = if (open) View.INVISIBLE else View.VISIBLE
         fun mark(button: ImageView, on: Boolean, icon: Int, name: Int) {
             button.setImageResource(if (on) R.drawable.ic_keyboard else icon)
             button.contentDescription = texts.getString(if (on) R.string.back_to_keys else name)
         }
+        mark(emoji, emojis, R.drawable.ic_emoji, R.string.emoji)
         mark(clipboard, next == Sheet.CLIPBOARD, R.drawable.ic_clipboard, R.string.clipboard)
-        mark(tools, open && next != Sheet.CLIPBOARD, R.drawable.ic_tools, R.string.tools)
+        mark(tools, open && !emojis && next != Sheet.CLIPBOARD, R.drawable.ic_tools, R.string.tools)
         if (!open) return
         showSuggestions(emptyList())
+        if (emojis) return appear(openBoard())
         when (next) {
             Sheet.CLIPBOARD -> fillClipboard()
             Sheet.SHORTCUTS -> fillShortcuts()
@@ -270,9 +278,26 @@ class Panel(
             else -> fillTools()
         }
         scroll.scrollTo(0, 0)
-        scroll.alpha = 0f
-        scroll.translationY = 12 * dp
-        scroll.animate().alpha(1f).translationY(0f).duration = 140
+        appear(scroll)
+    }
+
+    private fun appear(v: View) {
+        v.alpha = 0f
+        v.translationY = 12 * dp
+        v.animate().alpha(1f).translationY(0f).duration = 140
+    }
+
+    private fun openBoard(): EmojiBoard {
+        board?.let { it.open(); return it }
+        val names = EmojiBoard.Names(texts.getString(R.string.back_to_keys), texts.getString(R.string.delete), texts.getString(R.string.emoji_groups).split(','), texts.getString(R.string.emoji_none))
+        return EmojiBoard(context, palette, names, { prefs.recentEmojis }, object : EmojiBoard.Actions {
+            override fun onEmoji(emoji: String) { actions?.onEmoji(emoji) }
+            override fun onDelete() { actions?.onDelete() }
+            override fun onLetters() = show(Sheet.NONE)
+        }).also {
+            board = it
+            body.addView(it, 1, FrameLayout.LayoutParams(LayoutParams.MATCH_PARENT, keys.bodyHeight))
+        }
     }
 
     // ---- tools ----

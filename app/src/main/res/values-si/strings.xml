@@ -145,4 +145,7 @@
     <string name="words_manage">මකන්න, backup කරන්න</string>
     <string name="words_short">වචන</string>
     <string name="no_motor">මේ ෆෝන් එකේ vibration motor එකක් නැහැ</string>
+    <string name="emoji">Emoji</string>
+    <string name="emoji_groups">අන්තිමට ගත්ත,මූණු සහ මිනිස්සු,සත්තු සහ ගස්,කෑම,ගමන්,ක්‍රීඩා,දේවල්,සලකුණු,කොඩි</string>
+    <string name="emoji_none">ඔයා ගන්න emoji මෙතන පෙන්නනවා</string>
 </resources>

@@ -61,6 +61,11 @@ class Prefs(private val context: Context) {
         get() = SinhalaFont.values().firstOrNull { it.name == name("font") } ?: SinhalaFont.PHONE
         set(value) = put("font", value.name)
 
+    /** The newest first. */
+    var recentEmojis: List<String>
+        get() = name("emojis").orEmpty().split(' ').filter { it.isNotEmpty() }
+        set(value) = put("emojis", value.joinToString(" "))
+
     /** Until it is chosen here, it is what the phone does everywhere else. */
     var vibrate: Boolean
         get() = flag("vibrate", Settings.System.getInt(context.contentResolver, Settings.System.HAPTIC_FEEDBACK_ENABLED, 1) != 0)

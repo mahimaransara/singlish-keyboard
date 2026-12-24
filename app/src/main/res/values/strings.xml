@@ -149,4 +149,7 @@
     <string name="words_manage">Delete, back up and restore</string>
     <string name="words_short">My words</string>
     <string name="no_motor">This phone says it has no vibration motor</string>
+    <string name="emoji">Emoji</string>
+    <string name="emoji_groups">Used last,Faces and people,Animals and nature,Food,Travel,Activities,Things,Symbols,Flags</string>
+    <string name="emoji_none">The emojis you use will show here</string>
 </resources>

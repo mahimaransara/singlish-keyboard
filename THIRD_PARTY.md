@@ -10,6 +10,8 @@ The files in `app/src/main/assets/fonts` are smaller versions of these fonts, cu
 | `abhaya.ttf` | Abhaya Libre, © 2013-2016 Abhaya Libre Project Authors | https://github.com/mooniak/abhaya-libre-font |
 | `gemunu.ttf` | Gemunu Libre, © 2021 The Gemunu Libre Project Authors | https://github.com/mooniak/gemunu-libre-font |
 
+`app/src/main/assets/emoji.txt` is made by `tools/emoji.py` from the [emoji list of Unicode 16.0](https://www.unicode.org/reports/tr51/), © Unicode, Inc., Unicode License 3.0. The licence text is in `app/src/main/assets/licences/unicode.txt`. The pictures of the emojis are those of the phone.
+
 `gradlew`, `gradlew.bat` and `gradle/wrapper` are from [Gradle](https://github.com/gradle/gradle), Apache License 2.0.
 
 ## In the app

@@ -66,7 +66,7 @@ val resources by tasks.registering {
         ex.exec {
             commandLine(aapt2, "link", "-I", framework.singleFile.path, "--manifest", manifest.path, "-o", "$out/res.ap_",
                 "--java", "$out/gen", "--proguard", "$out/keep.pro", "-A", "$app/src/main/assets", "--auto-add-overlay",
-                "--min-sdk-version", "21", "--target-sdk-version", "36", "--version-code", "6", "--version-name", "0.4", "$out/res.zip")
+                "--min-sdk-version", "21", "--target-sdk-version", "36", "--version-code", "7", "--version-name", "0.5", "$out/res.zip")
         }
         file("$out/testConfig/com/android/tools").mkdirs()
         file("$out/testConfig/com/android/tools/test_config.properties").writeText(

@@ -338,7 +338,8 @@ class KeyboardView(
         }
     }
 
-    private fun feedback(key: Key) {
+    /** The vibration and sound of a key, also for the emojis. */
+    fun feedback(key: Key) {
         if (options.vibrate) buzz.play()
         if (options.sound) {
             audio.playSoundEffect(
