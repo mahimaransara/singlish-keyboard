@@ -1,4 +1,4 @@
-# අකුරු (Akuru) for iPhone
+# Singlish Keyboard for iPhone
 
 The iPhone version of the [Android app](../README.md), for iOS 15 and later. It uses the same Singlish rules, word lists, emoji list and fonts, straight from the Android folder, and is written in Swift with no libraries.
 

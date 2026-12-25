@@ -192,6 +192,6 @@ enum About {
     static let maker = URL(string: "https://github.com/mahimaransara")!
     static let source = URL(string: "https://github.com/mahimaransara/singlish-keyboard")!
     static let copyright = "© 2026 MR digital"
-    static let name = "අකුරු"
+    static let name = "Singlish Keyboard"
     static var version: String { Bundle.main.object(forInfoDictionaryKey: "CFBundleShortVersionString") as? String ?? "" }
 }

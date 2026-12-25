@@ -12,5 +12,5 @@ codesign -f -s - --entitlements Keyboard/Keys.entitlements "$app/PlugIns/Keys.ap
 codesign -f -s - --entitlements App/App.entitlements "$app"
 rm -rf /tmp/pack && mkdir -p /tmp/pack/Payload && cp -R "$app" /tmp/pack/Payload/
 version=$(grep 'MARKETING_VERSION:' project.yml | cut -d'"' -f2)
-(cd /tmp/pack && zip -qry "/tmp/akuru-ios-$version.ipa" Payload)
+(cd /tmp/pack && zip -qry "/tmp/singlish-keyboard-ios-$version.ipa" Payload)
 du -sh "$app" "$app/PlugIns/Keys.appex" /tmp/*.ipa
