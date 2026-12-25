@@ -1,11 +1,11 @@
 <?xml version="1.0" encoding="utf-8"?>
 <resources>
-    <string name="app_name" translatable="false">Singlish Keyboard</string>
+    <string name="app_name" translatable="false">පන්හිඳ Keyboard</string>
     <string name="good_morning">Good morning</string>
     <string name="good_afternoon">Good afternoon</string>
     <string name="good_evening">Good evening</string>
     <string name="good_night">Good night</string>
-    <string name="welcome">Welcome to Singlish Keyboard</string>
+    <string name="welcome">Welcome to පන්හිඳ Keyboard</string>
     <string name="choose_language">Choose the app language</string>
     <string name="next">Next</string>
     <string name="back">Back</string>
@@ -14,9 +14,9 @@
     <string name="setup_title">Make it your keyboard</string>
     <string name="step_1">Step 1 of 2</string>
     <string name="step_2">Step 2 of 2</string>
-    <string name="setup_enable">Turn on Singlish Keyboard in the phone\'s keyboard list, then come back here.</string>
-    <string name="setup_choose">Now choose Singlish Keyboard as the keyboard you type with.</string>
-    <string name="setup_missing">Singlish Keyboard is not your keyboard yet.</string>
+    <string name="setup_enable">Turn on පන්හිඳ Keyboard in the phone\'s keyboard list, then come back here.</string>
+    <string name="setup_choose">Now choose පන්හිඳ Keyboard as the keyboard you type with.</string>
+    <string name="setup_missing">පන්හිඳ Keyboard is not your keyboard yet.</string>
     <string name="setup_now">Set it up now</string>
     <string name="enable">Turn on the keyboard</string>
     <string name="choose">Choose the keyboard</string>
@@ -133,7 +133,7 @@
     <string name="voice_language">This phone\'s voice service does not know this language.</string>
     <string name="voice_missing">This phone has no voice service.</string>
     <string name="voice_failed">Voice did not work. Try again.</string>
-    <string name="microphone_why">Singlish Keyboard uses the microphone to turn your speech into text, only after you press the mic button. Your voice goes to the voice service of your phone, often Google\'s, which may send it over the internet. This app does not record or keep your voice.</string>
+    <string name="microphone_why">පන්හිඳ Keyboard uses the microphone to turn your speech into text, only after you press the mic button. Your voice goes to the voice service of your phone, often Google\'s, which may send it over the internet. This app does not record or keep your voice.</string>
     <string name="agree">Agree</string>
     <string name="microphone_ready">Ready. Now press the mic button and speak.</string>
     <string name="microphone_refused">Voice typing needs the microphone.</string>

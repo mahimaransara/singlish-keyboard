@@ -69,13 +69,13 @@ val resources by tasks.registering {
         ex.exec {
             commandLine(aapt2, "link", "-I", framework.singleFile.path, "--manifest", manifest.path, "-o", "$out/res.ap_",
                 "--java", "$out/gen", "--proguard", "$out/keep.pro", "-A", "$app/src/main/assets", "--auto-add-overlay",
-                "--min-sdk-version", "21", "--target-sdk-version", "36", "--version-code", "8", "--version-name", "0.6", "$out/res.zip")
+                "--min-sdk-version", "21", "--target-sdk-version", "36", "--version-code", "9", "--version-name", "0.7", "$out/res.zip")
         }
         // The same resources in the form that an app bundle for Google Play needs.
         ex.exec {
             commandLine(aapt2, "link", "--proto-format", "-I", framework.singleFile.path, "--manifest", manifest.path, "-o", "$out/res-proto.ap_",
                 "-A", "$app/src/main/assets", "--auto-add-overlay",
-                "--min-sdk-version", "21", "--target-sdk-version", "36", "--version-code", "8", "--version-name", "0.6", "$out/res.zip")
+                "--min-sdk-version", "21", "--target-sdk-version", "36", "--version-code", "9", "--version-name", "0.7", "$out/res.zip")
         }
         file("$out/testConfig/com/android/tools").mkdirs()
         file("$out/testConfig/com/android/tools/test_config.properties").writeText(

@@ -1,8 +1,8 @@
-# Privacy policy of Singlish Keyboard
+# Privacy policy of පන්හිඳ Keyboard
 
-Last changed: 25 December 2026. This policy is for the Android app Singlish Keyboard (`lk.singlish.keyboard`), made by MR digital.
+Last changed: 25 December 2026. This policy is for the Android app පන්හිඳ Keyboard (`lk.singlish.keyboard`), made by MR digital.
 
-**In short:** Singlish Keyboard does not collect anything and does not send what you type anywhere. It has no internet permission, no ads, no accounts and no tracking.
+**In short:** පන්හිඳ Keyboard does not collect anything and does not send what you type anywhere. It has no internet permission, no ads, no accounts and no tracking.
 
 ## What stays on your phone
 

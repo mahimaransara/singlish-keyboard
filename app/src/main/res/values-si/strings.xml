@@ -4,7 +4,7 @@
     <string name="good_afternoon">සුබ දහවලක්</string>
     <string name="good_evening">සුබ සන්ධ්‍යාවක්</string>
     <string name="good_night">සුබ රාත්‍රියක්</string>
-    <string name="welcome">Singlish Keyboard එකට සාදරයෙන් පිළිගන්නවා</string>
+    <string name="welcome">පන්හිඳ Keyboard එකට සාදරයෙන් පිළිගන්නවා</string>
     <string name="choose_language">App එකේ භාෂාව තෝරන්න</string>
     <string name="next">ඊළඟ</string>
     <string name="back">ආපහු</string>
@@ -12,9 +12,9 @@
     <string name="setup_title">මේක ඔයාගේ keyboard එක කරගන්න</string>
     <string name="step_1">පියවර 1 / 2</string>
     <string name="step_2">පියවර 2 / 2</string>
-    <string name="setup_enable">ෆෝන් එකේ keyboard ලැයිස්තුවෙන් Singlish Keyboard එක on කරලා, ආපහු මෙතනට එන්න.</string>
-    <string name="setup_choose">දැන් type කරන keyboard එක විදියට Singlish Keyboard එක තෝරන්න.</string>
-    <string name="setup_missing">Singlish Keyboard එක තාම ඔයාගේ keyboard එක කරලා නැහැ.</string>
+    <string name="setup_enable">ෆෝන් එකේ keyboard ලැයිස්තුවෙන් පන්හිඳ Keyboard එක on කරලා, ආපහු මෙතනට එන්න.</string>
+    <string name="setup_choose">දැන් type කරන keyboard එක විදියට පන්හිඳ Keyboard එක තෝරන්න.</string>
+    <string name="setup_missing">පන්හිඳ Keyboard එක තාම ඔයාගේ keyboard එක කරලා නැහැ.</string>
     <string name="setup_now">දැන් හදාගන්න</string>
     <string name="enable">Keyboard එක on කරන්න</string>
     <string name="choose">Keyboard එක තෝරන්න</string>
@@ -130,7 +130,7 @@
     <string name="voice_language">මේ ෆෝන් එකේ voice එකට මේ භාෂාව බැහැ.</string>
     <string name="voice_missing">මේ ෆෝන් එකේ voice service එකක් නැහැ.</string>
     <string name="voice_failed">Voice එක වැඩ කළේ නැහැ. ආයෙත් බලන්න.</string>
-    <string name="microphone_why">ඔයා කියන දේ අකුරු කරන්න Singlish Keyboard එක mic එක පාවිච්චි කරනවා. ඒ mic button එක එබුවාම විතරයි. ඔයාගේ හඬ යන්නේ ෆෝන් එකේ voice service එකට (ගොඩක් වෙලාවට Google). ඒකෙන් හඬ internet එක හරහා යවන්න පුළුවන්. මේ app එක ඔයාගේ හඬ record කරලා තියාගන්නේ නැහැ.</string>
+    <string name="microphone_why">ඔයා කියන දේ අකුරු කරන්න පන්හිඳ Keyboard එක mic එක පාවිච්චි කරනවා. ඒ mic button එක එබුවාම විතරයි. ඔයාගේ හඬ යන්නේ ෆෝන් එකේ voice service එකට (ගොඩක් වෙලාවට Google). ඒකෙන් හඬ internet එක හරහා යවන්න පුළුවන්. මේ app එක ඔයාගේ හඬ record කරලා තියාගන්නේ නැහැ.</string>
     <string name="agree">එකඟයි</string>
     <string name="microphone_ready">හරි. දැන් mic button එක ඔබලා කතා කරන්න.</string>
     <string name="microphone_refused">Mic එකට ඉඩ නැතුව voice typing කරන්න බැහැ.</string>

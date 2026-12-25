@@ -1,6 +1,6 @@
-# Singlish Keyboard
+# පන්හිඳ Keyboard
 
-A small, free Android keyboard for Sinhala. Type with English letters and get Sinhala: `mama gedhara yanavaa` → `මම ගෙදර යනවා`. It has no ads and no internet permission, and the APK is about 0.3 MB.
+පන්හිඳ (Panhinda, the stylus once used to write on palm leaves) is a small, free Android keyboard for Sinhala. Type with English letters and get Sinhala: `mama gedhara yanavaa` → `මම ගෙදර යනවා`. It has no ads and no internet permission, and the APK is about 0.3 MB.
 
 ඉංග්‍රීසි අකුරුවලින් type කරලා සිංහල ලියන්න පුළුවන්, නොමිලේ දෙන පොඩි Android keyboard එකක්. Ads නැහැ, internet අවසරයක් නැහැ.
 

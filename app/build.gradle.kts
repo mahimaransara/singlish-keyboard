@@ -15,8 +15,8 @@ android {
         applicationId = "lk.singlish.keyboard"
         minSdk = 21
         targetSdk = 36
-        versionCode = 8
-        versionName = "0.6"
+        versionCode = 9
+        versionName = "0.7"
     }
     signingConfigs {
         // The key is never in the repository. Without signing.properties the release build uses the debug key.
