@@ -1,6 +1,7 @@
 package lk.singlish.keyboard
 
 import android.Manifest
+import android.app.AlertDialog
 import android.content.Intent
 import android.os.Build
 import android.os.Bundle
@@ -219,7 +220,11 @@ class MainActivity : Screen() {
 
     /** The keyboard itself cannot ask for a permission, so its microphone button opens this screen. */
     private fun askMicrophone(intent: Intent?) {
-        if (intent?.action == ASK_MICROPHONE && Build.VERSION.SDK_INT >= 23) requestPermissions(arrayOf(Manifest.permission.RECORD_AUDIO), 1)
+        if (intent?.action != ASK_MICROPHONE || Build.VERSION.SDK_INT < 23) return
+        // Google Play wants people told where their voice goes before the system asks for the microphone.
+        AlertDialog.Builder(this).setTitle(R.string.voice).setMessage(R.string.microphone_why)
+            .setPositiveButton(R.string.agree) { _, _ -> requestPermissions(arrayOf(Manifest.permission.RECORD_AUDIO), 1) }
+            .setNegativeButton(R.string.later, null).show()
     }
 
     override fun onRequestPermissionsResult(request: Int, permissions: Array<String>, results: IntArray) {

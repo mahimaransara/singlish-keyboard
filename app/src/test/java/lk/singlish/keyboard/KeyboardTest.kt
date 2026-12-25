@@ -228,6 +228,17 @@ class KeyboardTest {
         assertEquals(MainActivity.ASK_MICROPHONE, shadowOf(service.application).nextStartedActivity.action)
     }
 
+    @Test fun saysWhereTheVoiceGoesBeforeAskingForTheMicrophone() {
+        val a = Robolectric.buildActivity(MainActivity::class.java, android.content.Intent(MainActivity.ASK_MICROPHONE)).setup().get()
+        fun asked() = shadowOf(a).lastRequestedPermission
+        assertEquals(null, asked())
+        val dialog = org.robolectric.shadows.ShadowAlertDialog.getLatestAlertDialog()
+        assert(texts(dialog.window!!.decorView).any { it.text.toString() == a.getString(R.string.microphone_why) })
+        dialog.getButton(android.app.AlertDialog.BUTTON_POSITIVE).performClick()
+        shadowOf(Looper.getMainLooper()).idle()
+        assertEquals(android.Manifest.permission.RECORD_AUDIO, asked().requestedPermissions.single())
+    }
+
     @Test fun settingsApplyNextTimeItOpens() {
         open()
         prefs.theme = Theme.DARK
@@ -536,6 +547,44 @@ class KeyboardTest {
         lay(panel, 480)
         val settings = find(panel) { it.contentDescription == prefs.localized().getString(R.string.settings) }!!
         assert(settings.right <= 480 && settings.width >= 36 * 1.5f) { "${settings.left}..${settings.right}" }
+    }
+
+    /** The pictures for the Play Store page: a text field with the keyboard under it, 1080 pixels wide. */
+    @Test @Config(qualifiers = "w360dp-h540dp-xxhdpi") fun storePictures() {
+        fun picture(name: String, words: String, setUp: () -> Unit = {}, then: () -> Unit = {}) {
+            service.getSharedPreferences("settings", 0).edit().clear().commit()
+            setUp()
+            open()
+            type(words)
+            then()
+            (field.parent as ViewGroup).removeView(field)
+            field.apply { textSize = 24f; background = null; gravity = android.view.Gravity.TOP; isCursorVisible = false; setPadding(60, 60, 60, 60); setTextColor(0xFF101B2D.toInt()) }
+            val page = android.widget.LinearLayout(activity).apply {
+                orientation = android.widget.LinearLayout.VERTICAL
+                setBackgroundColor(0xFFFFFFFF.toInt())
+                addView(field, android.widget.LinearLayout.LayoutParams(-1, 0, 1f))
+                addView(panel, android.widget.LinearLayout.LayoutParams(-1, -2))
+            }
+            activity.setContentView(page)
+            shadowOf(Looper.getMainLooper()).idleFor(java.time.Duration.ofSeconds(1))
+            lay(page, 1080, 1620)
+            showNow(page)
+            shot(page, "store-$name")
+            page.removeAllViews()
+        }
+        picture("typing", "mama gedhara yanavaa. oba enavadha")
+        picture("english", "", setUp = { prefs.theme = Theme.LAGOON; prefs.extraRow = ExtraRow.NUMBERS }) { code(Code.LANGUAGE); type("Good morning") }
+        picture("moving", "suba dhavasak ", setUp = { prefs.theme = Theme.AURORA; prefs.extraRow = ExtraRow.BOTH })
+        picture("split", "kohomadha ", setUp = { prefs.theme = Theme.PADDY; prefs.setArrange(Arrange.SPLIT) })
+        Emojis.load(service.application)
+        picture("emoji", "suba upan dhinayak ") { panel.show(Sheet.EMOJI) }
+        picture("tools", "sthuthiyi ", then = { panel.show(Sheet.TOOLS) })
+        for ((name, type) in listOf("themes" to ThemeActivity::class.java, "home" to MainActivity::class.java)) {
+            prefs.language = "en"
+            val root = screen(type, "store-$name", 1620).window.decorView
+            lay(root, 1080, 1620)
+            shot(root, "store-$name")
+        }
     }
 
     @Test fun popupIsDrawn() {

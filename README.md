@@ -36,6 +36,8 @@ The APK is `trial-build/build/singlish-keyboard.apk`. `test` also writes screens
 
 **With Android Studio:** open the top folder. This setup has not been tried yet.
 
+For Google Play, `../gradlew bundle` makes `trial-build/build/singlish-keyboard.aab`. It is signed with the upload key named in `upload.properties`, which has the same form as `signing.properties` below.
+
 To sign with your own key, put `signing.properties` in the top folder. Git ignores it. Without it, a throwaway key is used, and Android will not install such a build over one signed with another key.
 
 ```properties

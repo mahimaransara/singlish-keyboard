@@ -1,5 +1,6 @@
 // Builds and tests the app without the Android SDK, from open-source parts on Maven only.
 // Run:  gradle apk        -> build/singlish-keyboard.apk
+//       gradle bundle     -> build/singlish-keyboard.aab, for Google Play
 //       gradle test       -> tests, plus screenshots in build/shots
 import com.android.apksig.ApkSigner
 import com.android.apksig.ApkVerifier
@@ -29,6 +30,7 @@ val r8: Configuration by configurations.creating
 val framework: Configuration by configurations.creating
 val dex2jar: Configuration by configurations.creating
 val testAar: Configuration by configurations.creating
+val bundletool: Configuration by configurations.creating
 
 dependencies {
     tool("com.android.tools.build:aapt2:9.5.3-16666295:linux@jar")
@@ -38,6 +40,7 @@ dependencies {
     testImplementation(files(framework))
     testImplementation("junit:junit:4.13.2")
     testImplementation("org.robolectric:robolectric:4.16")
+    bundletool("com.android.tools.build:bundletool:1.18.3")
     dex2jar("de.femtopedia.dex2jar:dex-tools:2.4.28")
     testAar("androidx.test:monitor:1.8.0@aar")
     testAar("androidx.tracing:tracing:1.1.0@aar")
@@ -54,7 +57,7 @@ kotlin { jvmToolchain(21); compilerOptions {
 java { targetCompatibility = JavaVersion.VERSION_1_8; sourceCompatibility = JavaVersion.VERSION_1_8 }
 
 val resources by tasks.registering {
-    inputs.dir("$app/src/main"); outputs.files("$out/res.ap_", "$out/keep.pro"); outputs.dir("$out/gen"); outputs.dir("$out/testConfig")
+    inputs.dir("$app/src/main"); outputs.files("$out/res.ap_", "$out/res-proto.ap_", "$out/keep.pro"); outputs.dir("$out/gen"); outputs.dir("$out/testConfig")
     val ex = project.serviceOf<ExecOperations>()
     doLast {
         copy { from(zipTree(tool.singleFile)); into("$out/aapt2") }
@@ -66,7 +69,13 @@ val resources by tasks.registering {
         ex.exec {
             commandLine(aapt2, "link", "-I", framework.singleFile.path, "--manifest", manifest.path, "-o", "$out/res.ap_",
                 "--java", "$out/gen", "--proguard", "$out/keep.pro", "-A", "$app/src/main/assets", "--auto-add-overlay",
-                "--min-sdk-version", "21", "--target-sdk-version", "36", "--version-code", "7", "--version-name", "0.5", "$out/res.zip")
+                "--min-sdk-version", "21", "--target-sdk-version", "36", "--version-code", "8", "--version-name", "0.6", "$out/res.zip")
+        }
+        // The same resources in the form that an app bundle for Google Play needs.
+        ex.exec {
+            commandLine(aapt2, "link", "--proto-format", "-I", framework.singleFile.path, "--manifest", manifest.path, "-o", "$out/res-proto.ap_",
+                "-A", "$app/src/main/assets", "--auto-add-overlay",
+                "--min-sdk-version", "21", "--target-sdk-version", "36", "--version-code", "8", "--version-name", "0.6", "$out/res.zip")
         }
         file("$out/testConfig/com/android/tools").mkdirs()
         file("$out/testConfig/com/android/tools/test_config.properties").writeText(
@@ -167,6 +176,37 @@ val apk by tasks.registering {
         val check = ApkVerifier.Builder(done).build().verify()
         check(check.isVerified) { "Signature problem: ${check.allErrors}" }
         println("APK ${done.length() / 1024} KB, v1=${check.isVerifiedUsingV1Scheme} v2=${check.isVerifiedUsingV2Scheme} v3=${check.isVerifiedUsingV3Scheme}")
+    }
+}
+
+// The bundle holds the same shrunk code as the APK. Google Play takes only bundles, signed with the upload key.
+val bundle by tasks.registering {
+    dependsOn("apk")
+    val ex = project.serviceOf<ExecOperations>()
+    doLast {
+        val done = file("$out/singlish-keyboard.aab"); done.delete()
+        ZipOutputStream(file("$out/base.zip").outputStream()).use { zip ->
+            fun put(name: String, data: ByteArray) { zip.putNextEntry(ZipEntry(name)); zip.write(data); zip.closeEntry() }
+            ZipFile("$out/res-proto.ap_").use { z ->
+                z.entries().asSequence().forEach { put(if (it.name == "AndroidManifest.xml") "manifest/${it.name}" else it.name, z.getInputStream(it).readBytes()) }
+            }
+            put("dex/classes.dex", file("$out/dex/classes.dex").readBytes())
+        }
+        // By default Play leaves out the languages the phone is not set to. The app has its own language choice, so it needs both.
+        val config = file("$out/bundle.json").apply { writeText("""{"optimizations": {"splitsConfig": {"splitDimension": [{"value": "LANGUAGE", "negate": true}]}}}""") }
+        ex.exec {
+            commandLine("java", "-cp", bundletool.asPath, "com.android.tools.build.bundletool.BundleToolMain", "build-bundle", "--config=$config", "--modules=$out/base.zip", "--output=$done",
+                "--metadata-file=com.android.tools.build.obfuscation/proguard.map:$out/mapping.txt")
+        }
+        // The upload key is never in the repository. Without upload.properties the bundle stays unsigned.
+        val upload = Properties().apply { file("../upload.properties").takeIf { it.exists() }?.inputStream()?.use { load(it) } }
+        if (upload.isEmpty) return@doLast println("Unsigned bundle: no upload.properties")
+        ex.exec {
+            environment("UPLOAD_PASSWORD", upload.getProperty("password"))
+            commandLine("${System.getProperty("java.home")}/bin/jarsigner", "-keystore", file("../${upload.getProperty("storeFile")}").path, "-storepass:env", "UPLOAD_PASSWORD",
+                "-sigalg", "SHA256withRSA", "-digestalg", "SHA-256", done.path, upload.getProperty("keyAlias"))
+        }
+        println("AAB ${done.length() / 1024} KB, signed")
     }
 }
 

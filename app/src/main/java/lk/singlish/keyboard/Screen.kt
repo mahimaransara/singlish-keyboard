@@ -251,6 +251,7 @@ abstract class Screen : Activity() {
     companion object {
         const val MAKER = "https://github.com/mahimaransara"
         const val SOURCE = "$MAKER/singlish-keyboard"
+        const val PRIVACY = "$SOURCE/blob/main/PRIVACY.md"
     }
 }
 

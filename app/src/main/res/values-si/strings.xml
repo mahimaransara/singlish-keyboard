@@ -108,6 +108,7 @@
     <string name="version">Version</string>
     <string name="privacy_title">පෞද්ගලිකත්වය</string>
     <string name="privacy">ඔයා type කරන දේවල් මේ app එකෙන් පිටට යවන්නේ නැහැ. App එකට internet පාවිච්චි කරන්න අවසරයක් නැහැ. Voice typing වලට ෆෝන් එකේ තියෙන voice service එක පාවිච්චි වෙනවා.</string>
+    <string name="privacy_policy">Privacy policy (පෞද්ගලිකත්ව ප්‍රතිපත්තිය)</string>
     <string name="source_code">Source code එක</string>
     <string name="source_note">Open source, GNU GPL version 3</string>
     <string name="licences">Font licences</string>
@@ -129,6 +130,8 @@
     <string name="voice_language">මේ ෆෝන් එකේ voice එකට මේ භාෂාව බැහැ.</string>
     <string name="voice_missing">මේ ෆෝන් එකේ voice service එකක් නැහැ.</string>
     <string name="voice_failed">Voice එක වැඩ කළේ නැහැ. ආයෙත් බලන්න.</string>
+    <string name="microphone_why">ඔයා කියන දේ අකුරු කරන්න Singlish Keyboard එක mic එක පාවිච්චි කරනවා. ඒ mic button එක එබුවාම විතරයි. ඔයාගේ හඬ යන්නේ ෆෝන් එකේ voice service එකට (ගොඩක් වෙලාවට Google). ඒකෙන් හඬ internet එක හරහා යවන්න පුළුවන්. මේ app එක ඔයාගේ හඬ record කරලා තියාගන්නේ නැහැ.</string>
+    <string name="agree">එකඟයි</string>
     <string name="microphone_ready">හරි. දැන් mic button එක ඔබලා කතා කරන්න.</string>
     <string name="microphone_refused">Mic එකට ඉඩ නැතුව voice typing කරන්න බැහැ.</string>
     <string name="tools">Tools</string>

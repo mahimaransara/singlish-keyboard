@@ -36,7 +36,10 @@ class AboutActivity : Screen() {
                 link(R.string.source_code, R.string.source_note) { browse(SOURCE) }
             }
             heading(R.string.privacy_title)
-            card { add(text(getString(R.string.privacy)).apply { setPadding(px(16), px(10), px(16), px(10)) }) }
+            card {
+                add(text(getString(R.string.privacy)).apply { setPadding(px(16), px(10), px(16), px(10)) })
+                link(getString(R.string.privacy_policy), PRIVACY.removePrefix("https://")) { browse(PRIVACY) }
+            }
             heading(R.string.licences)
             card {
                 for ((name, file) in listOf("Yaldevi" to "yaldevi", "Abhaya Libre" to "abhayalibre", "Gemunu Libre" to "gemunulibre", "Unicode emoji list" to "unicode")) {

@@ -111,6 +111,7 @@
     <string name="version">Version</string>
     <string name="privacy_title">Privacy</string>
     <string name="privacy">This app does not send what you type anywhere. It has no internet permission. Voice typing uses the voice service that is already on your phone.</string>
+    <string name="privacy_policy">Privacy policy</string>
     <string name="source_code">Source code</string>
     <string name="source_note">Open source, GNU GPL version 3</string>
     <string name="licences">Font licences</string>
@@ -132,6 +133,8 @@
     <string name="voice_language">This phone\'s voice service does not know this language.</string>
     <string name="voice_missing">This phone has no voice service.</string>
     <string name="voice_failed">Voice did not work. Try again.</string>
+    <string name="microphone_why">Singlish Keyboard uses the microphone to turn your speech into text, only after you press the mic button. Your voice goes to the voice service of your phone, often Google\'s, which may send it over the internet. This app does not record or keep your voice.</string>
+    <string name="agree">Agree</string>
     <string name="microphone_ready">Ready. Now press the mic button and speak.</string>
     <string name="microphone_refused">Voice typing needs the microphone.</string>
     <string name="examples" translatable="false">mama → මම\nammaa → අම්මා\ngedhara → ගෙදර\nsixhala → සිංහල\nshrii laxkaava → ශ්‍රී ලංකාව</string>

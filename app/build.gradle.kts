@@ -15,8 +15,8 @@ android {
         applicationId = "lk.singlish.keyboard"
         minSdk = 21
         targetSdk = 36
-        versionCode = 7
-        versionName = "0.5"
+        versionCode = 8
+        versionName = "0.6"
     }
     signingConfigs {
         // The key is never in the repository. Without signing.properties the release build uses the debug key.
@@ -39,6 +39,8 @@ android {
         sourceCompatibility = JavaVersion.VERSION_17
         targetCompatibility = JavaVersion.VERSION_17
     }
+    // The app has its own language choice, so Play must not leave out the languages the phone is not set to.
+    bundle { language { enableSplit = false } }
     testOptions.unitTests.isIncludeAndroidResources = true
 }
 
